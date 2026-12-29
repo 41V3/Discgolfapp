@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="et" data-teema="hele">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Discgolf</title>
+<meta name="description" content="Discgolfi treeningu märkimine: avavise, hinnang ja skoor.">
+<meta name="theme-color" content="#f3f4f2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f4f2;--pind:#fff;--ink:#141816;--dim:#59625d;--joon:#d5dad6;--vali:#dfeafc;--valitekst:#0f489f;--nupp:#141816;--nupptekst:#fff;--hoia:#fff1d6;--viga:#a81616;color-scheme:light}
+[data-teema=tume]{--bg:#101312;--pind:#1b1f1d;--ink:#eff2f0;--dim:#a2aca6;--joon:#363d39;--vali:#1b365f;--valitekst:#a9cbff;--nupp:#eff2f0;--nupptekst:#141816;--hoia:#43330f;--viga:#ff9a90;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,Roboto,sans-serif;overscroll-behavior-y:none;-webkit-user-select:none;user-select:none}
+#app{max-width:480px;min-height:100dvh;margin:0 auto;padding:12px 16px max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+button,input{font:inherit;color:inherit}
+button{border:1px solid var(--joon);background:var(--pind);border-radius:12px;min-height:48px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:active{background:var(--vali)}
+:focus-visible{outline:3px solid #2f6fe0;outline-offset:2px}
+.suur{background:var(--nupp);color:var(--nupptekst);border-color:var(--nupp);font-size:20px;font-weight:600;min-height:64px;width:100%}
+.suur:active{background:var(--nupp)}
+#app.tihe{gap:9px;padding-top:4px}#app.tihe>.suur{position:sticky;bottom:12px;box-shadow:0 0 0 12px var(--bg)}
+.tekst{border:0;background:none;color:var(--dim)}
+.ylal{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px}
+.ylal .tekst{padding:8px 4px;color:var(--ink)}
+.ikoon{width:48px;padding:0;display:grid;place-items:center}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-6px}
+.dim{color:var(--dim);font-size:15px}
+.veni{flex:1}
+h1{font-size:24px;margin:0}
+.rada{display:flex;justify-content:space-between;align-items:center;background:var(--pind);border:1px solid var(--joon);border-radius:12px;padding:12px 16px}
+.rada b{font-size:22px}
+.vork{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.vork button{min-height:58px;font-size:22px;font-weight:600;padding:0;line-height:1.1}
+.vork small{display:block;font-size:12px;font-weight:500}
+[aria-pressed=true]{background:var(--vali)!important;color:var(--valitekst)!important;box-shadow:inset 0 0 0 2px #2f6fe0;border-color:#2f6fe0}
+.olek{text-align:left;font-size:15px;color:var(--dim);background:none;border:0;padding:4px 0;min-height:44px;width:100%}
+.korv{display:flex;align-items:center;gap:16px}
+.korv .nr{font-size:64px;font-weight:700;line-height:1;min-width:44px}
+.korv b{font-size:20px;display:block}
+.kett{border:0;background:none;text-align:left;padding:0;min-height:44px;color:var(--dim);font-size:16px}
+.kett u{text-decoration-color:var(--joon);text-underline-offset:4px}
+/* rullikud */
+.pead{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.rullid{--h:62px;--n:5;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rullid::before{content:"";position:absolute;left:0;right:0;top:calc((var(--n) - 1)/2*var(--h));height:var(--h);background:var(--vali);border-radius:12px;box-shadow:inset 0 0 0 2px #2f6fe0}
+.rull{height:calc(var(--n)*var(--h));overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;position:relative;overscroll-behavior:contain;-webkit-mask:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.rull::-webkit-scrollbar{display:none}
+.rull::before,.rull::after{content:"";display:block;height:calc((var(--n) - 1)/2*var(--h))}
+.rull div{height:var(--h);scroll-snap-align:center;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:20px;font-weight:600;line-height:1.15;color:var(--dim);padding:0 4px}
+.rull div[aria-selected=true]{color:var(--valitekst)}
+.rull small{font-size:13px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-height:690px){.rullid{--n:3}}
+/* pärast korvi */
+.hinne{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.hinne button{min-height:58px;font-size:20px;font-weight:600;padding:0}
+.hinne.puudu button{border-color:var(--viga)}
+.viga{color:var(--viga);font-size:15px}.viga:not(:empty){margin-top:6px}
+.loe{display:grid;grid-template-columns:1fr 60px 40px 60px;gap:6px;align-items:center;padding:4px 0;border-top:1px solid var(--joon)}
+.loe button{min-height:50px;padding:0;font-size:26px;line-height:1}
+.loe b{font-size:24px;text-align:center}
+.loe.hoia{background:var(--hoia);border-radius:12px;border:0;padding-left:10px}
+.loe small{display:block;font-size:13px;color:var(--dim)}
+.skoor{display:flex;justify-content:space-between;align-items:center;font-size:20px}
+.skoor b{padding:4px 16px;border-radius:10px;font-size:24px}
+.metrix{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;border-block:1px solid var(--joon);padding:8px 0}
+.metrix small{display:block;color:var(--dim);font-size:13px}.metrix b{font-size:17px}
+/* lõpp */
+.kokku b{font-size:60px;line-height:1;margin-right:8px}
+.riba{display:flex;gap:3px;text-align:center}
+.riba div{min-width:44px;font-size:12px;color:var(--dim)}
+.riba b{display:block;border-radius:8px;font-size:20px;line-height:38px}
+.kolm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kolm b{display:block;font-size:28px;line-height:1.2}.kolm span{color:var(--dim);font-size:14px}
+.kaart{display:grid;grid-template-columns:repeat(9,1fr);gap:6px 3px}
+.kaart button{border:0;background:none;padding:0;min-height:64px;text-align:center;font-size:12px;line-height:1.5;color:var(--dim)}
+.kaart b{display:block;border-radius:8px;font-size:19px;line-height:34px}
+.s0{background:#2f6fe0;color:#fff}.s1{background:#3ddb5c;color:#06300f}.s2{background:#cfcfcf;color:#262626}.s3{background:#ffb9a8;color:#5a1206}.s4{background:#f2543d;color:#2b0500}.s5{background:#b00d14;color:#fff}.sx{background:var(--pind);color:var(--dim);box-shadow:inset 0 0 0 1px var(--joon)}
+input{width:100%;min-height:52px;border:1px solid var(--joon);border-radius:12px;background:var(--pind);padding:8px 12px;-webkit-user-select:text;user-select:text}
+dialog{border:0;border-radius:18px;background:var(--pind);color:var(--ink);padding:22px;width:min(400px,calc(100vw - 32px))}
+dialog::backdrop{background:#000a}dialog p{margin:8px 0 18px}dialog button{width:100%;margin-top:8px}
+#teade{position:fixed;left:16px;right:16px;top:14px;margin:auto;pointer-events:none;z-index:5;max-width:440px;background:var(--nupp);color:var(--nupptekst);border-radius:12px;padding:14px 16px;text-align:center;visibility:hidden}
+#teade.on{visibility:visible}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<div id="teade" role="status"></div>
+<script>
+{
+/* ================= Rada, visked, kettad ================= */
+const RADA = 'Viimsi';
+// Pikkused ja kuju Metrixi kaardilt (dets 2026). z = koht, kus karistus on tõenäoline
+const KORVID = [
+  { par: 3, m: 55, k: 'Otse saarele', z: 'Saar: mööda DZ ja +1' },
+  { par: 3, m: 83, k: 'Kergelt vasakule, BH sirp' },
+  { par: 3, m: 58, k: 'Otse, lõpus järsult paremale', z: 'OB korvi taga: DZ ja +1' },
+  { par: 3, m: 99, k: 'Otse, tunnel' },
+  { par: 3, m: 112, k: 'Alguses paremale, siis otse' },
+  { par: 4, m: 136, k: 'Otse, tunnel' },
+  { par: 4, m: 153, k: 'Otse, siis vasakule' },
+  { par: 3, m: 79, k: 'Otse, lõpus vasakule' },
+  { par: 4, m: 135, k: 'Otse, siis paremale' },
+  { par: 3, m: 80, k: 'Otse, siis kaar vasakule' },
+  { par: 4, m: 170, k: 'Otse, siis üha paremale' },
+  { par: 3, m: 61, k: 'Otse' },
+  { par: 3, m: 108, k: 'Otse, lõpus veidi paremale' },
+  { par: 3, m: 83, k: 'Otse, lõpus veidi paremale' },
+  { par: 3, m: 74, k: 'Otse' },
+  { par: 3, m: 63, k: 'Järsult vasakule, korv nõlva peal', z: 'Mando: mööda DZ ja +1' },
+  { par: 3, m: 71, k: 'Otse, siis vasakule' },
+  { par: 3, m: 78, k: 'S-kuju, BH flex' }
+];
+const VISKED = ['BH hyzer', 'BH flat', 'BH turnover', 'BH flex', 'FH hyzer', 'FH flat', 'FH turnover'];
+// Algne nimekiri. Pärast ühendamist tulevad kettad tabelist "Discgolfi kettad"
+const KETTAD0 = [
+  {"id": "Discmania|Paradigm|Neo|Custom dye", "m": "Paradigm", "p": "Neo", "v": "Custom dye", "s": 12},
+  {"id": "Innova|Destroyer|Star|Custom dye", "m": "Destroyer", "p": "Star", "v": "Custom dye", "s": 12},
+  {"id": "Innova|Destroyer|Star|Kollane", "m": "Destroyer", "p": "Star", "v": "Kollane", "s": 12},
+  {"id": "Latitude 64|Grace|Royal|Helesinine", "m": "Grace", "p": "Royal", "v": "Helesinine", "s": 11},
+  {"id": "MVP|Orbital|Glow|Valge", "m": "Orbital", "p": "Glow", "v": "Valge", "s": 11},
+  {"id": "MVP|Wave|Neutron|Valge", "m": "Wave", "p": "Neutron", "v": "Valge", "s": 11},
+  {"id": "Discmania|PD|C-Line|Kollane", "m": "PD", "p": "C-Line", "v": "Kollane", "s": 10},
+  {"id": "MVP|Trail|Neutron|Punane", "m": "Trail", "p": "Neutron", "v": "Punane", "s": 10},
+  {"id": "Latitude 64|Saint|Opto|Roheline", "m": "Saint", "p": "Opto", "v": "Roheline", "s": 9},
+  {"id": "Prodigy|FX-2|500|Roosa", "m": "FX-2", "p": "500", "v": "Roosa", "s": 9},
+  {"id": "Prodigy|FX-4|400|Oranž", "m": "FX-4", "p": "400", "v": "Oranž", "s": 9},
+  {"id": "Prodigy|H5|500|Kollane", "m": "H5", "p": "500", "v": "Kollane", "s": 9},
+  {"id": "Prodigy|H2|750|Punane/Kollane", "m": "H2", "p": "750", "v": "Punane/Kollane", "s": 9},
+  {"id": "Dynamic Discs|Getaway|Fuzion|Valge", "m": "Getaway", "p": "Fuzion", "v": "Valge", "s": 9},
+  {"id": "Prodigy|Shadowfax|500|Helesinine", "m": "Shadowfax", "p": "500", "v": "Helesinine", "s": 9},
+  {"id": "Prodigy|FX-4|500|Karamell", "m": "FX-4", "p": "500", "v": "Karamell", "s": 9},
+  {"id": "Prodigy|FX-4|Prototype|Roosa", "m": "FX-4", "p": "Prototype", "v": "Roosa", "s": 9},
+  {"id": "Discmania|Essence|Lux Vapor|Helesinine", "m": "Essence", "p": "Lux Vapor", "v": "Helesinine", "s": 8},
+  {"id": "Latitude 64|River|Opto|Sinine", "m": "River", "p": "Opto", "v": "Sinine", "s": 7},
+  {"id": "Discraft|Athena|Big Z|Roheline", "m": "Athena", "p": "Big Z", "v": "Roheline", "s": 7},
+  {"id": "Latitude 64|Explorer|Opto|Sinine", "m": "Explorer", "p": "Opto", "v": "Sinine", "s": 7},
+  {"id": "Prodigy|F2|500|H-Sinine", "m": "F2", "p": "500", "v": "H-Sinine", "s": 7},
+  {"id": "Prodigy|F5|400|Lilla", "m": "F5", "p": "400", "v": "Lilla", "s": 7},
+  {"id": "MVP|Rhythm|R2 Neutron|Must", "m": "Rhythm", "p": "R2 Neutron", "v": "Must", "s": 7},
+  {"id": "Latitude 64|Brave|Royal|Roosa", "m": "Brave", "p": "Royal", "v": "Roosa", "s": 7},
+  {"id": "Discraft|Cicada|ESP|Helesinine", "m": "Cicada", "p": "ESP", "v": "Helesinine", "s": 7},
+  {"id": "MVP|Servo|Fisson|Custom dye", "m": "Servo", "p": "Fisson", "v": "Custom dye", "s": 6.5},
+  {"id": "MVP|Crave|R2 Neutron|Must", "m": "Crave", "p": "R2 Neutron", "v": "Must", "s": 6.5},
+  {"id": "MVP|Resistor|R2 Neutron|Must", "m": "Resistor", "p": "R2 Neutron", "v": "Must", "s": 6.5},
+  {"id": "Discraft|Buzzz|Z|Oranž", "m": "Buzzz", "p": "Z", "v": "Oranž", "s": 5},
+  {"id": "MVP|Pyro|Particle Glow|Oranž", "m": "Pyro", "p": "Particle Glow", "v": "Oranž", "s": 5},
+  {"id": "MVP|Detour|Neutron|Lilla", "m": "Detour", "p": "Neutron", "v": "Lilla", "s": 5},
+  {"id": "Discraft|Malta|Big Z|Kollane", "m": "Malta", "p": "Big Z", "v": "Kollane", "s": 5},
+  {"id": "Exel|Kanto|Premium|Valge", "m": "Kanto", "p": "Premium", "v": "Valge", "s": 5},
+  {"id": "MVP|Hex|Eclipse|Custom dye", "m": "Hex", "p": "Eclipse", "v": "Custom dye", "s": 5},
+  {"id": "Prodigy|A3|400|Punane", "m": "A3", "p": "400", "v": "Punane", "s": 4},
+  {"id": "Prodigy|A2|400|Sinine", "m": "A2", "p": "400", "v": "Sinine", "s": 4},
+  {"id": "Discraft|Zone|CR FLX|Oranž", "m": "Zone", "p": "CR FLX", "v": "Oranž", "s": 4},
+  {"id": "Prodigy|A5|Prototype|Oranž", "m": "A5", "p": "Prototype", "v": "Oranž", "s": 4},
+  {"id": "Prodigy|PA-5|400|Roosa", "m": "PA-5", "p": "400", "v": "Roosa", "s": 3},
+  {"id": "Latitude 64|Pure|Opto|Valge", "m": "Pure", "p": "Opto", "v": "Valge", "s": 3},
+  {"id": "Latitude 64|Pure|Burst|Sinine", "m": "Pure", "p": "Burst", "v": "Sinine", "s": 3},
+  {"id": "Prodigy|PA-3|300|Erinevad", "m": "PA-3", "p": "300", "v": "Erinevad", "s": 3},
+  {"id": "Prodigy|PA-4|300|Roosa", "m": "PA-4", "p": "300", "v": "Roosa", "s": 3},
+  {"id": "MVP|Envy|Eclipse|Glow", "m": "Envy", "p": "Eclipse", "v": "Glow", "s": 3},
+  {"id": "MVP|Proxy|Electron|Lilla ja Roosa", "m": "Proxy", "p": "Electron", "v": "Lilla ja Roosa", "s": 3},
+  {"id": "MVP|Envy|Cosmic Electron|Must", "m": "Envy", "p": "Cosmic Electron", "v": "Must", "s": 3},
+  {"id": "MVP|Envy|Electron Medium|Sinine", "m": "Envy", "p": "Electron Medium", "v": "Sinine", "s": 3},
+  {"id": "MVP|Glitch|Neutron Soft|Sinine", "m": "Glitch", "p": "Neutron Soft", "v": "Sinine", "s": 1},
+  {"id": "Kastaplast|Berg|K1 Hard|Kollane", "m": "Berg", "p": "K1 Hard", "v": "Kollane", "s": 1}
+];
+
+/* ================= Mälu ================= */
+const KEY = 'discgolf.';
+let maluOk = true;
+const loe = (k, d) => { try { const x = localStorage.getItem(KEY + k); return x === null ? d : JSON.parse(x); } catch (e) { maluOk = false; return d; } };
+const pane = (k, x) => { try { localStorage.setItem(KEY + k, JSON.stringify(x)); return true; } catch (e) { maluOk = false; return false; } };
+
+let teema = loe('teema', 'hele');
+let url = loe('url', '');
+let kettad = loe('kettad', KETTAD0);
+let ajalugu = loe('ajalugu', []);   // salvestatud ringid {id, kp, algus, h:{korv: {...}}}
+let ootel = loe('ootel', []);       // ringide ID-d, mis pole veel tabelis
+let A = loe('ring', null);          // pooleli ring {id, kp, algus, h, n, v, d, muuda}
+let vaade = A ? A.v : 'kodu', algkorv = 1, sync = { kaib: false, viga: '' };
+
+/* ================= Arvutused ================= */
+const kaks = n => String(n).padStart(2, '0');
+const kuup = s => s.split('-').reverse().join('.');
+const pm = x => x > 0 ? '+' + x : x < 0 ? '−' + -x : 'E';
+const pr = (a, b) => b ? Math.round(a / b * 100) : null;
+const prt = (a, b) => b ? pr(a, b) + '%' : '–';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NIMED = ['Eagle', 'Birdie', 'Par', 'Bogey', 'Double', 'Triple+'];
+
+/** h = {t viske tüüp, k ketta ID, r hinnang, a lähenemised, c putid 3–10 m, b putid alla 3 m, p karistus} */
+function arvuta(h, par) {
+  const s = 1 + h.a + h.c + h.b + h.p, d = s - par, grh = !h.p && 1 + h.a <= par - 2;
+  return {
+    s, d, kl: s === 1 ? 0 : Math.max(0, Math.min(5, d + 2)), nimi: s === 1 ? 'Ace' : NIMED[Math.max(0, Math.min(5, d + 2))],
+    grh, bue: grh && !h.c, ocp: !h.c && !h.b, icpS: h.c && !h.b ? 1 : 0, icpK: h.c + Math.max(0, h.b - 1), ibp: h.b > 0,
+    scr: grh ? null : d <= 0
+  };
+}
+function ringiKokku(H) {
+  const o = { n: 0, s: 0, d: 0, J: [0, 0, 0, 0, 0, 0], bue: 0, grh: 0, ocp: 0, icpS: 0, icpK: 0, ibp: 0, pen: 0, scr: 0, scrK: 0, hs: 0, hn: 0, shank: 0, joppas: [], raisku: [] };
+  Object.keys(H).map(Number).sort((a, b) => a - b).forEach(n => {
+    const h = H[n], x = arvuta(h, KORVID[n - 1].par);
+    o.n++; o.s += x.s; o.d += x.d; o.J[x.kl]++; o.bue += x.bue; o.grh += x.grh; o.ocp += x.ocp; o.icpS += x.icpS; o.icpK += x.icpK; o.ibp += x.ibp; o.pen += h.p;
+    if (x.scr !== null) { o.scrK++; o.scr += x.scr; }
+    if (h.r === 0) o.shank++; else if (h.r) { o.hs += h.r; o.hn++; }
+    if (h.r !== null && h.r <= 25 && x.d < 0) o.joppas.push(n);
+    if (h.r >= 75 && x.d > 0) o.raisku.push(n);
+  });
+  o.draiv = o.hn ? Math.round(o.hs / o.hn) : null; // 0 (shank) ei lähe keskmise sisse
+  return o;
+}
+const ketas = id => kettad.find(k => k.id === id) || (id ? (([, m, p, v]) => ({ id, m: m || id, p: p || '', v: v || '' }))(id.split('|')) : null);
+
+/* Kettad: viimati visatud ees, ülejäänud kiiruse järgi */
+function kettaJarjekord() {
+  const aeg = {}; let i = 0;
+  ajalugu.concat(A ? [A] : []).forEach(r => (r.jrk || Object.keys(r.h)).forEach(n => { const h = r.h[n]; if (h && h.k) aeg[h.k] = ++i; }));
+  return kettad.map((k, j) => [k, j]).sort((a, b) => (aeg[b[0].id] || 0) - (aeg[a[0].id] || 0) || b[0].s - a[0].s || a[1] - b[1]).map(x => x[0]);
+}
+/* Tavaline valik sellel korvil: sagedasem viimasest 10 korrast, viigi korral hilisem */
+function tavaline(n) {
+  const v = ajalugu.map(r => r.h[n]).filter(h => h && h.t && kettad.some(k => k.id === h.k)).slice(-10), c = {};
+  v.forEach((h, i) => { const q = h.t + '#' + h.k; c[q] = c[q] || { t: h.t, k: h.k, n: 0 }; c[q].n++; c[q].i = i; });
+  return Object.values(c).sort((a, b) => b.n - a.n || b.i - a.i)[0] || null;
+}
+
+/* ================= Pooleli ring ================= */
+const hoia = () => { if (A) A.v = vaade; pane('ring', A); };
+const mustand = n => ({ t: null, k: null, r: null, a: KORVID[n - 1].par - 3, c: 1, b: 1, p: 0 });
+function korvile(n) { A.n = n; A.d = A.h[n] ? { ...A.h[n] } : mustand(n); }
+function jargmine(n) { for (let i = 1; i <= 18; i++) { const k = (n - 1 + i) % 18 + 1; if (!A.h[k]) return k; } return null; }
+
+/* ================= Ekraanid ================= */
+const app = document.getElementById('app'), dlg = document.getElementById('dlg');
+const I = {
+  tagasi: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M11 6l-6 6 6 6"/></svg>',
+  paike: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>',
+  kuu: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>'
+};
+const back = '<button class="tekst" data-a="tagasi">' + I.tagasi + ' Back</button>';
+const pea = n => { const k = KORVID[n - 1]; return `<div class="korv"><span class="nr">${n}</span><div><b>Par ${k.par} · ${k.m} m</b><span class="dim">${esc(k.k)}</span></div></div>`; };
+const metrix = a => '<div class="metrix">' + a.map(([n, v]) => `<div><small>${n}</small><b>${v}</b></div>`).join('') + '</div>';
+function olek() {
+  if (!maluOk) return 'Telefon ei luba andmeid salvestada! Kontrolli Chrome\'i seadeid.';
+  if (!url) return ootel.length ? `Tabel ühendamata · ${ootel.length} ringi ootab` : 'Tabel on ühendamata. Puuduta, et ühendada.';
+  if (sync.kaib) return ootel.length ? 'Saadan tabelisse…' : 'Uuendan…';
+  if (ootel.length) return `${ootel.length === 1 ? '1 ring ootab' : ootel.length + ' ringi ootab'} saatmist${sync.viga ? ' · ' + sync.viga : ''}`;
+  return sync.viga ? 'Kõik ringid on tabelis. ' + sync.viga : 'Kõik ringid on tabelis';
+}
+const E = {
+  kodu() {
+    const n = A ? A.n : algkorv, tehtud = A ? Object.keys(A.h).length : 0;
+    return `<div class="ylal"><h1>Discgolf</h1><button class="ikoon" data-a="teema" aria-label="${teema === 'hele' ? 'Vaheta tumedaks' : 'Vaheta heledaks'}">${teema === 'hele' ? I.kuu : I.paike}</button></div>
+    <div class="rada"><b>${RADA}</b><span class="dim">18 korvi · par 58</span></div>
+    <div class="dim">${A ? `Ring on pooleli, märgitud ${tehtud}. Vali korv, kust jätkad.` : 'Mis korvist alustad?'}</div>
+    <div class="vork">${KORVID.map((k, i) => {
+      const h = A && A.h[i + 1], x = h && arvuta(h, k.par);
+      return `<button data-a="vali" data-x="${i + 1}" ${x ? `class="s${x.kl}" aria-label="Korv ${i + 1}, skoor ${x.s}, muuda"` : `aria-pressed="${n === i + 1}"`}>${i + 1}${x ? `<small>skoor ${x.s}</small>` : ''}</button>`;
+    }).join('')}</div>
+    <div class="veni"></div>
+    ${A ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button data-a="kustuta">Kustuta ring</button><button data-a="lopeta" ${tehtud ? '' : 'disabled style="opacity:.5"'}>Lõpeta ring</button></div>` : ''}
+    <button class="suur" data-a="alusta">${A ? 'Jätka' : 'Alusta'} ${n}. korvist</button>
+    <button class="olek" data-a="seaded">${esc(olek())}</button>`;
+  },
+  draiv() {
+    const k = kettaJarjekord();
+    return `<div class="ylal">${back}${Object.keys(A.h).length && !A.muuda ? '<button class="tekst" data-a="lopeta">Lõpeta</button>' : ''}</div>${pea(A.n)}
+    <div class="veni"></div>
+    <div><div class="pead dim"><span id="rt">Viske tüüp</span><span id="rk">Ketas</span></div>
+    <div class="rullid"><div class="rull" id="tyyp" role="listbox" tabindex="0" aria-labelledby="rt">${VISKED.map(v => `<div role="option" data-v="${v}">${v}</div>`).join('')}</div>
+    <div class="rull" id="ketas" role="listbox" tabindex="0" aria-labelledby="rk">${k.map(x => `<div role="option" data-v="${esc(x.id)}">${esc(x.m)}<small>${esc(x.p + ' ' + x.v.toLowerCase())}</small></div>`).join('')}</div></div></div>
+    <div class="veni"></div>
+    <button class="suur" data-a="viskan">${A.muuda || A.h[A.n] ? 'Valin selle' : 'Viskan'}</button>
+    <button class="tekst" data-a="vahele">Jäta vahele</button>`;
+  },
+  parast() {
+    const d = A.d, K = KORVID[A.n - 1], x = arvuta(d, K.par), kt = ketas(d.k), j = jargmineParast();
+    const rida = (t, v, z) => `<div class="loe ${v === 'p' && K.z ? 'hoia' : ''}"><span>${t}${z ? `<small>${z}</small>` : ''}</span><button data-a="loe" data-x="${v},-1" aria-label="${t}: üks vähem">−</button><b>${d[v]}</b><button data-a="loe" data-x="${v},1" aria-label="${t}: üks juurde">+</button></div>`;
+    return `<div class="ylal">${back}</div>${pea(A.n)}
+    <button class="kett" data-a="draiv"><u>${d.t ? esc(d.t) + ' · ' + esc(kt.m + ' ' + kt.p + ' ' + kt.v.toLowerCase()) : 'Draiv on märkimata. Puuduta, et lisada.'}</u></button>
+    <div><div class="dim" style="margin-bottom:6px">Kuidas avavise välja tuli? (%)</div>
+    <div class="hinne" role="group" aria-label="Avaviske hinnang">${[100, 75, 50, 25, 0].map(r => `<button data-a="hinne" data-x="${r}" aria-pressed="${d.r === r}">${r}</button>`).join('')}</div><div class="viga" id="viga" aria-live="polite"></div></div>
+    <div>${rida('Lähenemised', 'a')}${rida('Putid 3–10 m', 'c')}${rida('Putid alla 3 m', 'b')}${rida('Karistus', 'p', K.z)}</div>
+    <div class="skoor"><span>Skoor</span><b class="s${x.kl}">${x.s} · ${x.nimi}</b></div>
+    ${metrix([['BUE', x.bue ? '✓' : '–'], ['GRH', x.grh ? '✓' : '–'], ['OCP', x.ocp ? '✓' : '–'], ['ICP', x.icpK ? x.icpS + '/' + x.icpK : '–'], ['IBP', x.ibp ? '✓' : '–'], ['Pen', d.p || '–']])}
+    <div class="veni"></div>
+    <button class="suur" data-a="edasi">${A.muuda ? 'Salvesta muudatus' : j ? `Järgmine: ${j}. korv` : 'Ringi kokkuvõte'}</button>`;
+  },
+  lopp() {
+    const o = ringiKokku(A.h);
+    const rida = (t, a) => a.length ? `<div style="display:flex;justify-content:space-between;gap:12px"><span class="dim">${t}</span><b>korv ${a.join(', ')}</b></div>` : '';
+    return `<div class="ylal">${back}</div>
+    <div><div class="dim">${RADA} · ${kuup(A.kp)} · ${o.n} ${o.n === 1 ? 'korv' : 'korvi'}</div><div class="kokku"><b>${pm(o.d)}</b><span class="dim">${o.s} viset</span></div></div>
+    <div class="riba">${o.J.map((c, i) => c ? `<div style="flex:${c}"><b class="s${i}">${c}</b>${NIMED[i]}</div>` : '').join('')}</div>
+    <div class="kolm"><div><b>${o.draiv === null ? '–' : o.draiv + '%'}</b><span>Draivid${o.shank ? `, ${o.shank} shank${o.shank > 1 ? 'i' : ''}` : ''}</span></div><div><b>${prt(o.J[0] + o.J[1], o.n)}</b><span>Birdie</span></div><div><b>${prt(o.scr, o.scrK)}</b><span>Scramble</span></div></div>
+    ${metrix([['BUE', prt(o.bue, o.n)], ['GRH', prt(o.grh, o.n)], ['OCP', o.ocp], ['ICP', prt(o.icpS, o.icpK)], ['IBP', o.ibp], ['Pen', o.pen]])}
+    <div><div class="kaart">${KORVID.map((k, i) => { const h = A.h[i + 1], x = h && arvuta(h, k.par); return `<button data-a="paranda" data-x="${i + 1}" aria-label="Korv ${i + 1}, ${x ? 'skoor ' + x.s : 'märkimata'}">${i + 1}<b class="s${x ? x.kl : 'x'}">${x ? x.s : '–'}</b>${h && h.r !== null ? h.r : '&nbsp;'}</button>`; }).join('')}</div>
+    <div class="dim" style="margin-top:4px">Korv, skoor ja draivi %. Parandamiseks puuduta korvi.</div></div>
+    <div>${rida('Halb vise, hea tulemus', o.joppas)}${rida('Hea vise, halb tulemus', o.raisku)}</div>
+    <div class="veni"></div>
+    <button class="suur" data-a="salvesta">Salvesta ring</button>`;
+  },
+  seaded() {
+    return `<div class="ylal">${back}</div><h1>Tabeli ühendus</h1>
+    <div class="dim">Kleebi siia Apps Scripti veebirakenduse aadress. See jääb ainult sellesse telefoni.</div>
+    <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(url)}" aria-label="Veebirakenduse aadress" aria-describedby="uviga">
+    <div class="viga" id="uviga" aria-live="polite"></div>
+    <button class="suur" data-a="yhenda">${url ? 'Kontrolli ja uuenda' : 'Ühenda'}</button>
+    <div>${esc(olek())}<div class="dim">Telefonis on ${ajalugu.length} ringi ja ${kettad.length} ketast.</div></div>`;
+  }
+};
+function jargmineParast() { // praegune korv loetakse tehtuks
+  const oli = A.h[A.n]; A.h[A.n] = A.d; const j = jargmine(A.n); if (oli) A.h[A.n] = oli; else delete A.h[A.n]; return j;
+}
+function joonista(ules) {
+  app.className = vaade === 'parast' || vaade === 'lopp' ? 'tihe' : '';
+  app.innerHTML = E[vaade]();
+  if (ules) scrollTo(0, 0);
+  if (vaade === 'draiv') rullid();
+}
+
+/* Rullikud */
+const valitud = w => { const o = w.querySelectorAll('div'), i = Math.max(0, Math.min(o.length - 1, Math.round(w.scrollTop / o[0].offsetHeight))); return o[i]; };
+function rullid() {
+  const e = A.d.t ? A.d : tavaline(A.n) || viimane() || { t: 'BH flat', k: null };
+  [['tyyp', e.t], ['ketas', e.k]].forEach(([id, v]) => {
+    const w = document.getElementById(id), o = [...w.querySelectorAll('div')], i = Math.max(0, o.findIndex(d => d.dataset.v === v));
+    const margi = () => { const s = valitud(w); o.forEach(d => d.setAttribute('aria-selected', d === s)); };
+    w.scrollTop = i * o[0].offsetHeight; margi();
+    w.addEventListener('scroll', margi, { passive: true });
+    o.forEach((d, j) => d.addEventListener('click', () => w.scrollTo({ top: j * d.offsetHeight, behavior: 'smooth' })));
+    w.addEventListener('keydown', ev => { const s = { ArrowDown: 1, ArrowUp: -1 }[ev.key]; if (s) { ev.preventDefault(); w.scrollTop += s * o[0].offsetHeight; } });
+  });
+}
+function viimane() { // esimest korda korvil: viimati visatud ketas ja tüüp
+  const k = kettaJarjekord()[0], r = ajalugu.concat(A ? [A] : []).flatMap(r => (r.jrk || Object.keys(r.h)).map(n => r.h[n])).filter(h => h && h.t).pop();
+  return r ? { t: r.t, k: k.id } : null;
+}
+
+/* ================= Liikumine ================= */
+function mine(v) {
+  vaade = v; hoia();
+  if (v !== 'kodu' && !history.state) history.pushState(1, ''); // et Androidi tagasi-liigutus töötaks äpi sees
+  joonista(1);
+}
+function tagasi() {
+  if (dlg.open) return dlg.close();
+  if (vaade === 'draiv') { mine(A.muuda ? 'parast' : 'kodu'); }
+  else if (vaade === 'parast') { if (A.muuda) { mine(muudetud()); } else mine('draiv'); }
+  else mine('kodu');
+}
+addEventListener('popstate', () => { if (vaade !== 'kodu' || dlg.open) { tagasi(); if (vaade !== 'kodu' && !history.state) history.pushState(1, ''); } });
+
+function teade(t) { const e = document.getElementById('teade'); e.textContent = t; e.className = 'on'; clearTimeout(teade.t); teade.t = setTimeout(() => e.className = '', 3500); }
+function kysi(h, p, nupud) {
+  dlg.innerHTML = `<h1>${esc(h)}</h1><p>${esc(p)}</p>` + nupud.map(([a, t, c]) => `<button data-a="${a}" class="${c || ''}">${esc(t)}</button>`).join('');
+  dlg.showModal();
+}
+function muudetud() { // tagasi sinna, kust parandama tuldi; pooleli korvi märkmed jäävad alles
+  const m = A.muuda, p = A.pooleli; A.muuda = A.pooleli = null;
+  if (p) { A.n = p.n; A.d = p.d; }
+  return m;
+}
+function muuda(n, kuhu) { A.pooleli = A.h[A.n] ? null : { n: A.n, d: A.d }; A.muuda = kuhu; korvile(n); mine('parast'); }
+
+const T = {
+  tagasi,
+  teema() { teema = teema === 'hele' ? 'tume' : 'hele'; pane('teema', teema); varvi(); joonista(); },
+  vali(x) { const n = +x; if (A && A.h[n]) return muuda(n, 'kodu'); if (A) { if (n !== A.n) korvile(n); hoia(); } else algkorv = n; joonista(); },
+  alusta() {
+    if (!A) {
+      const d = new Date();
+      A = { id: 'R' + Date.now(), kp: d.getFullYear() + '-' + kaks(d.getMonth() + 1) + '-' + kaks(d.getDate()), algus: kaks(d.getHours()) + ':' + kaks(d.getMinutes()), h: {}, jrk: [], muuda: null };
+      korvile(algkorv);
+    }
+    if (A.h[A.n]) { const j = jargmine(A.n); if (!j) return mine('lopp'); korvile(j); }
+    // kui draiv sai enne pausi valitud, jätkame pärast korvi ekraanilt
+    mine(A.d.t ? 'parast' : 'draiv');
+  },
+  viskan() {
+    const t = valitud(document.getElementById('tyyp')), k = valitud(document.getElementById('ketas'));
+    A.d.t = t.dataset.v; A.d.k = k.dataset.v; mine('parast');
+  },
+  vahele() { if (!A.muuda) { A.d.t = null; A.d.k = null; } mine('parast'); },
+  draiv() { mine('draiv'); },
+  hinne(x) { A.d.r = A.d.r === +x ? null : +x; hoia(); joonista(); },
+  loe(x) { const [v, s] = x.split(','); A.d[v] = Math.max(0, Math.min(15, A.d[v] + +s)); hoia(); joonista(); },
+  edasi() {
+    if (A.d.t && A.d.r === null) {
+      document.querySelector('.hinne').classList.add('puudu');
+      document.getElementById('viga').textContent = 'Märgi enne, mitu protsenti avavise oli.';
+      return scrollTo(0, 0);
+    }
+    A.h[A.n] = { ...A.d };
+    if (!A.jrk.includes(A.n)) A.jrk.push(A.n);
+    if (A.muuda) { return mine(muudetud()); }
+    const j = jargmine(A.n);
+    if (!j) return mine('lopp');
+    korvile(j); mine('draiv');
+  },
+  lopeta() { mine('lopp'); },
+  paranda(x) { muuda(+x, 'lopp'); },
+  salvesta() {
+    const r = { id: A.id, kp: A.kp, algus: A.algus, h: A.h, jrk: A.jrk };
+    const uued = ajalugu.filter(x => x.id !== r.id).concat(r), o2 = ootel.filter(x => x !== r.id).concat(r.id);
+    if (!pane('ajalugu', uued) || !pane('ootel', o2)) return kysi('Ringi ei saanud salvestada', 'Telefoni mälu ei luba kirjutada. Ring on ekraanil alles, ära sulge äppi. Vabasta ruumi ja proovi uuesti.', [['sulge', 'Selge', 'suur']]);
+    ajalugu = uued; ootel = o2; A = null; pane('ring', null); algkorv = 1; mine('kodu');
+    teade('Ring on telefonis salvestatud'); saada();
+  },
+  kustuta() { kysi('Kustutan pooleli ringi?', 'Selle ringi märkmed kaovad ja neid ei saa taastada.', [['sulge', 'Jäta alles', 'suur'], ['kustutaJah', 'Kustuta ring']]); },
+  kustutaJah() { dlg.close(); A = null; pane('ring', null); mine('kodu'); },
+  sulge() { dlg.close(); },
+  seaded() { mine('seaded'); },
+  async yhenda() {
+    const u = document.getElementById('url').value.trim(), v = document.getElementById('uviga');
+    if (!/^https:\/\/script\.google\.com\/(a\/)?macros\/([\w.-]+\/)?s\/[\w-]+\/exec$/.test(u) && !TEST.test(u)) { v.textContent = 'Aadress peab algama https://script.google.com/macros/s/ ja lõppema /exec'; return; }
+    v.textContent = ''; url = u; pane('url', url); await saada();
+    teade(sync.viga ? 'Ei õnnestunud' : 'Tabel on ühendatud');
+    if (vaade === 'seaded') { joonista(); if (sync.viga) document.getElementById('uviga').textContent = sync.viga; }
+  }
+};
+const TEST = /^http:\/\/(localhost|127\.0\.0\.1):\d+\/exec$/; // ainult arenduseks
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) T[b.dataset.a](b.dataset.x); });
+
+/* ================= Google Sheets ================= */
+/** Veergude järjekord peab klappima Code.gs-i PAIS-iga */
+function read(r) {
+  const o = ringiKokku(r.h), jrk = r.jrk || Object.keys(r.h).map(Number);
+  return {
+    fn: 'ring', id: r.id,
+    ring: [r.id, r.kp, r.algus, RADA, o.n, o.s, o.d, o.draiv, o.shank, pr(o.J[0] + o.J[1], o.n), pr(o.scr, o.scrK), pr(o.bue, o.n), pr(o.grh, o.n), o.ocp, o.icpS, o.icpK, o.ibp, o.pen],
+    korvid: jrk.map((n, i) => {
+      const h = r.h[n], K = KORVID[n - 1], x = arvuta(h, K.par), k = ketas(h.k) || { m: '', p: '', v: '' }, [kasi, kuju] = h.t ? h.t.split(' ') : ['', ''];
+      return [r.id, r.kp, RADA, i + 1, n, K.par, K.m, kasi, kuju, h.k || '', k.m, k.p, k.v, h.r, h.a, h.c, h.b, h.p, x.s, x.d, x.nimi,
+        +x.bue, +x.grh, +x.ocp, x.icpS, x.icpK, +x.ibp, x.scr === null ? null : +x.scr];
+    })
+  };
+}
+async function post(p) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 40000);
+  let tekst;
+  try { tekst = await (await fetch(url, { method: 'POST', body: JSON.stringify(p), signal: c.signal })).text(); }
+  catch (e) { throw new Error('Levi puudub või tabel ei vasta.'); }
+  finally { clearTimeout(t); }
+  let v; try { v = JSON.parse(tekst); } catch (e) { throw new Error('Tabel ei vasta õigesti. Kontrolli, et juurdepääs on „Kõik“.'); }
+  if (!v.ok) throw new Error(v.viga || 'Tundmatu viga');
+  return v;
+}
+async function saada() {
+  if (!url || sync.kaib) return;
+  sync = { kaib: true, viga: '' }; uuendaOlek();
+  try {
+    while (ootel.length) {
+      const id = ootel[0], r = ajalugu.find(x => x.id === id);
+      if (r) await post(read(r));
+      ootel = ootel.filter(x => x !== id); pane('ootel', ootel); // alles pärast tabeli kinnitust
+    }
+    const v = await post({ fn: 'lae', ajalugu: !ajalugu.length });
+    if (v.kettad && v.kettad.length) { kettad = v.kettad; pane('kettad', kettad); }
+    if (v.korvid && v.korvid.length && !ajalugu.length) { ajalugu = taasta(v.korvid); pane('ajalugu', ajalugu); }
+    sync.viga = v.kettadViga ? 'Kettaid ei saanud uuendada: ' + v.kettadViga : '';
+  } catch (e) { sync.viga = e.message; }
+  sync.kaib = false; uuendaOlek();
+  if (ootel.length && !sync.viga) saada(); // ring salvestati samal ajal, kui päring käis
+}
+function taasta(k) { // uus telefon: ajalugu tabelist tagasi
+  const m = new Map();
+  k.forEach(c => {
+    const n = +c[4]; if (!c[0] || !KORVID[n - 1] || c[2] !== RADA) return;
+    if (!m.has(c[0])) m.set(c[0], { id: c[0], kp: c[1], algus: '', h: {}, jrk: [] });
+    const r = m.get(c[0]); r.jrk.push(n);
+    r.h[n] = { t: c[7] ? c[7] + ' ' + c[8] : null, k: c[9] || null, r: c[13] === '' ? null : +c[13], a: +c[14], c: +c[15], b: +c[16], p: +c[17] };
+  });
+  return [...m.values()].sort((a, b) => a.id < b.id ? -1 : 1);
+}
+function uuendaOlek() { const e = document.querySelector('.olek'); if (e) e.textContent = olek(); }
+
+/* ================= Käivitus ================= */
+function varvi() { document.documentElement.dataset.teema = teema; document.querySelector('meta[name=theme-color]').content = teema === 'hele' ? '#f3f4f2' : '#101312'; }
+varvi(); joonista();
+if (vaade !== 'kodu') history.pushState(1, '');
+saada();
+addEventListener('online', saada);
+setInterval(() => { if (ootel.length && navigator.onLine) saada(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ootel.length) saada(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+}
+</script>
+</body>
+</html>
