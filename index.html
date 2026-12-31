@@ -91,6 +91,11 @@ h1{font-size:24px;margin:0}
 #app.putt{gap:8px;height:100dvh;min-height:520px}#korv{flex:1;min-height:0;width:100%;touch-action:manipulation}.ketid{min-height:54px;font-weight:600}.ketid[aria-pressed=true]{background:var(--halb)!important;color:var(--viga)!important;border-color:var(--viga);box-shadow:inset 0 0 0 2px var(--viga)}
 #korv g:focus,.roos g:focus{outline:none}#korv g:focus-visible .t,#korv g:focus-visible rect{stroke-width:5}
 svg [data-a]{cursor:pointer}
+/* rajakaart */
+#app.raj{height:100dvh;min-height:540px;gap:8px}.kaardikast{position:relative;flex:1;min-height:0;display:grid}#kaart{width:100%;height:100%;min-height:0;touch-action:manipulation;cursor:pointer}
+.suum{position:absolute;right:8px;bottom:8px;font-weight:600;font-size:15px;min-height:44px;padding:4px 12px}
+.eelmine.kindel{animation:none;min-height:54px;width:100%}.eelmine.hz{background:var(--hoia);border-color:var(--kuld)}
+.kaks .edasi{background:var(--nupp);color:var(--nupptekst);border-color:var(--nupp);font-size:18px}.kaks .edasi:disabled{opacity:.35}.kolm3{grid-template-columns:1fr 1fr 1fr}.kolm3 button{padding:4px;font-size:16px;line-height:1.15}
 /* lõpp */
 #app.lopp{gap:9px}.kokku b{font-size:56px;line-height:1;margin-right:12px}.kokku span{font-size:26px;color:var(--dim)}
 .kaartl{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.kaartl button{border:0;padding:3px 0;min-height:52px;font-size:20px;font-weight:600;line-height:1.15;border-radius:9px}.kaartl small{display:block;font-size:12px;font-weight:400}
@@ -111,9 +116,8 @@ dialog::backdrop{background:#000a}dialog p{margin:8px 0 18px}dialog button{width
 <script>
 {
 /* ================= Rada, visked, kettad ================= */
-const RADA = 'Viimsi';
 // Pikkused ja kuju Metrixi kaardilt (dets 2026). z ja nupp = koht, kus on karistus +1 ja jätkad DZ-st
-const KORVID = [
+const VIIMSI = [
   { par: 3, m: 55, k: 'Otse saarele', z: 'Saar: mööda DZ ja +1', nupp: 'Saarest mööda' },
   { par: 3, m: 83, k: 'Kergelt vasakule, BH sirp' },
   { par: 3, m: 58, k: 'Otse, lõpus järsult paremale', z: 'OB korvi taga: DZ ja +1', nupp: 'OB' },
@@ -211,6 +215,41 @@ const KETTAD0 = [
   {"id":"MVP|Glitch|Neutron Soft|Sinine","t":"Putter","o":"MVP","m":"Glitch","p":"Neutron Soft","v":"Sinine","l":[1,7,0,0]},
   {"id":"Kastaplast|Berg|K1 Hard|Kollane","t":"Putter","o":"Kastaplast","m":"Berg","p":"K1 Hard","v":"Kollane","l":[1,1,1,2]}
 ];
+/* Järve: mõõdud meetrites, korv on punktis 0,0 ja y kasvab tiist korvi poole. Võetud Järve rajakaartidelt (mai 2026).
+   pro/am = rajajoon tiist korvini, ob ja hz = piirijooned, dz = drop zone. am puudub, kui tii on sama */
+const JARVE = [
+  {"par":4,"m":[130,163],"pro":[[-35.9,-149.4],[-38.5,-141.1],[-41.5,-129.5],[-42.9,-122.3],[-44.2,-112.4],[-44.4,-101.9],[-43.8,-93.7],[-42.7,-86.3],[-41.2,-79.1],[-33.1,-48.9],[-29.8,-40.0],[-26.4,-33.1],[-24.0,-28.7],[-21.9,-25.7],[-12.6,-15.6],[0.0,0.0]],"am":[[-43.4,-118.7],[-42.4,-97.6],[-40.4,-78.7],[-37.2,-62.2],[-35.9,-57.2],[-33.0,-48.0],[-29.9,-40.7],[-28.0,-37.0],[-20.9,-25.3],[-11.5,-13.0],[0.0,0.0]],"z":"OB vasakul, paremal ja korvi taga","ob":[[[-40.8,-155.4],[-45.2,-135.4],[-58.0,-115.4],[-56.9,-91.3],[-50.6,-49.7],[-44.6,-23.2],[-38.6,-15.5],[-16.4,-2.5],[-8.3,7.7],[0.2,14.8],[15.8,6.6],[14.9,-3.3],[13.4,-12.5],[9.1,-19.6],[6.2,-25.5],[-0.3,-41.4],[-8.7,-66.6],[-16.6,-88.1],[-25.2,-113.3],[-27.4,-123.0],[-24.6,-129.9]]]},
+  {"par":3,"m":[88,88],"pro":[[-27.4,-80.0],[-27.8,-74.3],[-28.2,-66.4],[-27.9,-57.0],[-27.5,-52.9],[-26.3,-45.8],[-25.3,-41.2],[-24.1,-37.0],[-22.6,-32.9],[-20.7,-28.6],[-17.3,-22.2],[-15.1,-18.5],[-10.9,-12.7],[-7.7,-8.7],[0.0,0.0]]},
+  {"par":4,"m":[119,145],"pro":[[10.1,-138.9],[13.6,-128.1],[15.4,-121.4],[16.7,-115.1],[17.9,-106.5],[18.0,-97.9],[17.2,-91.9],[16.0,-86.4],[10.5,-69.7],[7.0,-57.2],[0.7,-38.0],[-1.4,-30.4],[-3.2,-21.9],[-4.1,-16.0],[-4.0,-12.2],[-2.7,-6.5],[0.0,0.0]],"am":[[19.5,-115.7],[18.6,-102.3],[17.8,-96.5],[16.7,-91.5],[14.8,-84.3],[11.0,-71.4],[3.4,-48.6],[-0.2,-37.1],[-3.4,-24.3],[-4.8,-17.1],[-5.0,-13.5],[-4.2,-9.4],[-2.6,-4.9],[0.0,0.0]]},
+  {"par":3,"m":[78,99],"pro":[[-17.9,-89.3],[-19.3,-74.2],[-19.8,-67.0],[-20.3,-53.5],[-20.3,-47.2],[-20.0,-35.4],[-19.6,-29.9],[-18.3,-19.7],[-17.5,-15.0],[-17.1,-13.6],[-15.8,-10.9],[-13.6,-8.3],[-12.3,-7.0],[-9.0,-4.6],[-7.0,-3.4],[0.0,0.0]],"am":[[-18.3,-68.7],[-19.4,-51.0],[-19.5,-40.4],[-19.3,-35.4],[-18.7,-26.2],[-18.2,-21.9],[-17.6,-17.9],[-16.0,-10.6],[-15.1,-8.4],[-14.3,-7.3],[-12.3,-5.4],[-11.1,-4.5],[-8.1,-2.8],[-6.3,-2.1],[0.0,0.0]],"z":"Hazard vasakul ja korvi taga","hz":[[[-23.6,-84.4],[-24.1,-72.7],[-24.8,-42.1],[-23.0,-2.5],[-15.1,12.1],[-3.3,15.6],[7.0,13.8],[20.2,1.9]]]},
+  {"par":3,"m":[71,92],"pro":[[10.8,-91.0],[10.9,-73.1],[10.5,-56.9],[9.7,-42.3],[8.5,-29.3],[7.4,-23.0],[5.6,-16.0],[3.2,-8.3],[0.0,0.0]],"am":[[9.8,-69.3],[10.4,-59.5],[10.6,-50.6],[10.3,-42.6],[9.6,-35.5],[8.3,-27.8],[6.2,-19.4],[3.4,-10.1],[0.0,0.0]]},
+  {"par":3,"m":[85,107],"pro":[[33.7,-89.5],[34.3,-67.5],[34.1,-55.9],[33.8,-48.8],[33.4,-42.3],[32.8,-37.0],[32.2,-33.9],[30.8,-29.5],[28.1,-23.1],[25.2,-17.6],[22.8,-14.1],[19.8,-10.9],[16.3,-8.0],[11.5,-4.9],[5.4,-2.0],[0.0,0.0]],"am":[[43.5,-67.9],[40.4,-62.7],[37.8,-57.8],[35.7,-53.4],[34.1,-49.3],[33.2,-46.0],[32.5,-42.9],[32.0,-39.8],[30.7,-28.5],[30.2,-25.8],[29.6,-23.1],[28.6,-20.4],[27.4,-17.8],[25.8,-15.1],[23.3,-12.2],[21.8,-10.8],[18.3,-8.1],[16.2,-6.8],[11.5,-4.4],[8.9,-3.2],[-0.0,-0.0]]},
+  {"par":4,"m":[128,175],"pro":[[-1.4,-171.8],[-1.1,-122.3],[-1.5,-85.1],[-3.1,-66.1],[-6.3,-40.6],[-8.1,-20.7],[-7.7,-15.7],[-6.5,-10.8],[-4.3,-6.3],[0.0,0.0]],"am":[[-3.5,-125.5],[-1.6,-109.4],[-0.7,-98.6],[-0.3,-88.9],[-0.4,-79.9],[-1.6,-69.5],[-5.8,-45.2],[-8.3,-32.4],[-8.9,-27.4],[-9.0,-21.9],[-8.3,-16.1],[-6.9,-11.7],[-4.5,-6.9],[0.0,-0.0]],"z":"Mando: mööda paremalt, muidu DZ ja +1","dz":[7.0,-110.8],"mando":[[-4.9,-103],[-29,-104.9]]},
+  {"par":3,"m":[79,79],"pro":[[0.4,-77.7],[2.7,-68.6],[4.6,-59.3],[6.2,-47.8],[6.6,-43.1],[6.6,-39.6],[6.4,-32.3],[5.3,-24.5],[3.1,-12.4],[0.0,0.0]],"z":"Saar: mööda DZ ja +1, edasi tavaline OB","ob":[[[-3.8,10.3],[-8.2,6.5],[-8.4,-1.7],[-8.9,-9.5],[-6.5,-31.1],[13.3,-32.7],[15.0,-20.9],[15.8,-7.2],[14.3,-5.2],[9.5,3.5],[1.1,7.8],[-3.8,10.3]]],"dz":[14.4,-16.4],"saar":1},
+  {"par":3,"m":[102,102],"pro":[[-9.6,-100.5],[-9.4,-57.7],[-8.0,-24.5],[-7.3,-18.9],[-5.9,-13.1],[-3.1,-6.2],[0.0,0.0]]},
+  {"par":4,"m":[122,168],"pro":[[31.8,-157.5],[32.0,-105.9],[31.4,-65.7],[30.8,-60.3],[29.1,-54.8],[26.4,-50.0],[24.6,-47.4],[20.5,-43.0],[9.9,-33.1],[6.0,-28.2],[4.3,-25.3],[2.3,-20.4],[0.9,-14.6],[0.1,-7.8],[0.0,0.0]],"am":[[35.6,-111.4],[32.5,-95.6],[30.7,-82.7],[30.5,-77.6],[31.5,-64.5],[31.1,-60.2],[30.5,-58.0],[27.9,-52.4],[23.9,-46.8],[10.1,-33.0],[5.9,-27.5],[3.9,-24.2],[2.0,-19.6],[0.7,-14.0],[0.0,-7.5],[-0.0,0.0]]},
+  {"par":4,"m":[119,128],"pro":[[-22.1,-122.7],[-23.1,-113.2],[-23.4,-102.0],[-23.2,-96.9],[-22.7,-92.3],[-20.9,-84.1],[-19.2,-78.8],[-17.2,-73.9],[-2.5,-40.7],[4.1,-25.0],[5.1,-22.1],[5.8,-19.0],[6.0,-14.5],[5.4,-11.0],[3.3,-5.8],[0.0,0.0]],"am":[[-32.5,-108.1],[-13.3,-63.9],[-0.9,-38.0],[1.6,-31.8],[4.0,-25.0],[5.0,-20.5],[5.4,-17.6],[5.5,-13.2],[5.1,-9.1],[4.5,-6.8],[3.3,-4.4],[0.0,-0.0]]},
+  {"par":3,"m":[72,97],"pro":[[6.2,-96.5],[8.1,-85.9],[9.6,-74.5],[10.1,-66.0],[9.9,-57.6],[9.1,-49.8],[7.6,-40.7],[6.3,-34.7],[3.3,-23.8],[2.1,-18.1],[0.8,-9.1],[0.0,0.0]],"am":[[14.0,-69.9],[10.7,-52.7],[7.7,-38.8],[6.3,-33.4],[3.4,-24.4],[2.1,-19.0],[0.9,-10.5],[0.0,-0.0]],"z":"OB korvi taga ja paremal","ob":[[[-29.4,9.7],[-6.0,11.1],[9.2,11.9],[12.1,5.1],[17.0,-2.4],[35.9,3.1]]]},
+  {"par":4,"m":[119,148],"pro":[[-1.2,-146.3],[-2.8,-129.3],[-4.0,-110.8],[-4.3,-95.0],[-4.0,-84.3],[-3.1,-73.7],[-1.6,-62.8],[-0.0,-54.3],[3.5,-39.4],[5.0,-31.8],[6.0,-23.5],[6.3,-18.8],[6.0,-14.7],[4.9,-10.3],[2.9,-5.3],[0.0,0.0]],"am":[[-6.6,-116.5],[-5.7,-98.3],[-4.3,-83.5],[-2.5,-71.4],[3.2,-41.2],[4.7,-30.6],[5.6,-18.7],[5.4,-14.7],[4.4,-10.2],[2.6,-5.3],[0.0,-0.0]],"z":"OB vasakul ja paremal, hazard keskel","ob":[[[-16.3,-126.9],[-17.6,-118.9],[-18.5,-96.5],[-14.5,-55.4],[-13.3,-27.3],[-16.9,-14.5],[-28.8,12.1],[-27.6,24.0]],[[13.5,-137.6],[14.6,-122.7],[13.5,-102.0],[13.6,-79.5],[17.1,-47.1],[19.3,-31.0],[20.0,-23.7],[21.8,-11.4],[22.0,-5.0],[18.8,4.9],[19.5,16.5]]],"hz":[[[-13.6,-48.0],[16.2,-49.3],[18.5,-30.9],[11.7,-29.7],[4.2,-28.2],[-7.6,-25.2],[-13.7,-23.2],[-12.7,-27.6],[-13.6,-48.0]]]},
+  {"par":3,"m":[83,102],"pro":[[-13.8,-99.5],[-15.0,-80.6],[-15.6,-63.9],[-15.6,-42.4],[-15.1,-34.3],[-14.4,-30.3],[-13.4,-25.9],[-12.1,-21.9],[-10.7,-18.3],[-6.8,-10.7],[-4.4,-6.6],[0.0,0.0]],"am":[[-6.2,-76.1],[-11.2,-66.0],[-13.2,-61.4],[-14.7,-57.0],[-15.8,-52.9],[-16.5,-49.0],[-16.9,-44.5],[-16.9,-40.3],[-16.4,-36.4],[-15.6,-32.6],[-13.8,-26.4],[-11.7,-20.6],[-10.1,-16.9],[-6.9,-10.9],[-4.4,-6.7],[-0.0,0.0]]},
+  {"par":3,"m":[82,105],"pro":[[-0.8,-99.2],[-4.4,-77.5],[-7.5,-55.7],[-10.5,-38.7],[-11.4,-32.4],[-11.6,-25.7],[-11.5,-22.1],[-10.9,-16.9],[-9.5,-12.7],[-7.9,-9.7],[-5.8,-6.6],[-3.1,-3.3],[0.0,0.0]],"am":[[-2.5,-78.4],[-6.7,-60.6],[-9.5,-44.6],[-10.7,-34.9],[-11.1,-30.3],[-11.5,-21.8],[-11.4,-17.8],[-11.3,-16.4],[-10.6,-13.7],[-10.0,-12.2],[-8.4,-9.3],[-4.9,-4.8],[0.0,0.0]]},
+  {"par":4,"m":[134,169],"pro":[[33.0,-143.4],[38.5,-128.4],[43.0,-114.3],[48.0,-94.9],[51.1,-77.7],[52.0,-67.3],[51.6,-62.2],[50.1,-57.7],[47.7,-53.6],[36.0,-39.1],[31.0,-33.9],[22.4,-26.7],[16.9,-21.2],[9.0,-11.9],[0.0,0.0]],"am":[[45.1,-117.3],[49.3,-78.0],[51.2,-67.5],[51.3,-62.5],[50.4,-58.9],[47.4,-52.6],[43.7,-47.5],[30.7,-33.7],[19.7,-24.2],[14.7,-19.2],[7.8,-10.8],[0.0,-0.0]],"z":"OB paremal ja korvi taga","ob":[[[-16.7,-32.1],[-9.6,-25.9],[-9.0,-18.9],[-16.1,1.1],[2.4,17.0],[8.2,17.8],[14.3,15.1],[32.5,6.8],[37.8,-2.6],[53.6,-12.9],[57.9,-18.3],[62.0,-26.9],[52.9,-40.4],[60.8,-47.9],[75.3,-64.5],[71.3,-75.4],[61.3,-89.7],[55.5,-103.8],[53.9,-118.6]]]},
+  {"par":4,"m":[133,155],"pro":[[-6.0,-151.3],[-6.5,-114.4],[-6.1,-84.3],[-5.3,-76.2],[-3.2,-64.7],[-2.7,-57.2],[-3.2,-51.6],[-3.7,-49.1],[-5.2,-44.5],[-7.9,-38.1],[-9.4,-33.8],[-10.2,-29.0],[-10.2,-26.4],[-9.4,-20.7],[-7.4,-14.4],[-4.3,-7.5],[0.0,0.0]],"am":[[1.1,-128.0],[3.4,-112.5],[4.7,-98.3],[5.1,-85.7],[4.6,-74.5],[3.6,-67.8],[2.0,-61.9],[-4.7,-45.6],[-7.5,-37.9],[-10.0,-32.0],[-10.6,-29.1],[-10.1,-25.1],[-7.7,-17.0],[-4.9,-10.1],[-0.0,0.0]],"z":"OB vasakul, paremal ja korvi taga","ob":[[[-21.0,-137.8],[-23.5,-117.7],[-13.3,-93.0],[-24.1,-76.0],[-12.7,-60.5],[-16.3,-45.4],[-21.1,-33.7],[-27.7,-10.0],[-26.6,-2.0],[-20.6,3.9],[-13.8,9.6],[-5.5,12.3],[11.7,8.9],[14.1,2.2],[15.7,-4.3],[17.4,-10.4],[11.8,-23.0],[9.6,-44.4],[10.2,-65.2],[12.5,-88.0],[13.2,-92.4],[12.4,-114.0],[14.0,-146.8]]]},
+  {"par":3,"m":[76,89],"pro":[[-2.5,-87.4],[-4.9,-72.7],[-6.6,-59.3],[-7.5,-47.3],[-7.6,-36.5],[-6.9,-28.7],[-5.5,-20.0],[-3.2,-10.4],[0.0,0.0]],"am":[[-5.9,-75.5],[-6.7,-62.1],[-7.1,-49.8],[-7.0,-38.8],[-6.5,-29.0],[-5.8,-22.8],[-4.4,-15.9],[-2.5,-8.3],[-0.0,-0.0]],"z":"Saar: mööda DZ ja +1, edasi tavaline OB","ob":[[[-21.3,-23.0],[12.8,-24.4],[13.6,-10.6],[16.6,2.7],[12.1,9.7],[2.4,11.7],[-9.2,8.8],[-20.0,-2.1],[-21.3,-23.0]]],"dz":[-13.7,-9.1],"saar":1}
+];
+/** Piirijoontest hulknurk. Lahtised otsad pikendame külgedele, et iga punkt oleks kas sees või väljas */
+function piir(jooned) {
+  const F = 400, [a, b] = jooned;
+  if (b) return [[a[0][0], -F], ...a, [a[a.length - 1][0], F], [b[b.length - 1][0], F], ...b.slice().reverse(), [b[0][0], -F]]; // kaks külgjoont
+  const p = a[0], v = a[a.length - 1];
+  return p[0] === v[0] && p[1] === v[1] ? a : [[p[0] - F, p[1]], ...a, [v[0] + F, v[1]], [v[0] + F, -F], [p[0] - F, -F]];
+}
+const jarve = t => JARVE.map(h => ({ par: h.par, m: h.m[t === 'pro' ? 1 : 0], k: h.z ? '' : 'Erireegleid ei ole', z: h.z, kaart: {
+  rada: h[t] || h.pro, ob: h.ob && { jooned: h.ob, sees: piir(h.ob) }, hz: h.hz && { jooned: h.hz, [h.hz[0][0].join() === h.hz[0][h.hz[0].length - 1].join() ? 'ala' : 'sees']: piir(h.hz) },
+  dz: h.dz, saar: h.saar, mando: h.mando } }));
+const RAJAD = { 'Viimsi': VIIMSI, 'Järve AM': jarve('am'), 'Järve PRO': jarve('pro') };
+let RADA, KORVID;
+function seaRada(r) { RADA = RAJAD[r] ? r : 'Viimsi'; KORVID = RAJAD[RADA]; }
 const VISKED = ['BH hyzer', 'BH flat', 'BH anny', 'BH flex', 'FH hyzer', 'FH flat', 'FH anny'];
 const KALDED = [5, 10, 15, 25];
 const kaldega = t => /hyzer|anny/.test(t || '');
@@ -249,6 +288,7 @@ let kettadAeg = loe('kettadAeg', '');
 let ajalugu = loe('ajalugu', []).map(uuesVormis);   // salvestatud ringid {id, kp, algus, h:{raja nr: {...}}, jrk}
 let ootel = loe('ootel', []);       // ringide ID-d, mis pole veel tabelis
 let A = uuesVormis(loe('ring', null));          // pooleli ring {id, kp, algus, h, jrk, n raja nr, v vaade, d pooleli rada, muuda}
+seaRada(A ? A.rada : loe('rada', 'Viimsi'));
 let kott = loe('kott', null) || visatudKettad();
 let kottTagasi = 'kodu', kalle = null, puu = false, ketid = false, tuulLahti = false, kaugusLahti = false, lukus = 0;
 let vaade = A ? A.v : 'kodu', algkorv = 1, sync = { kaib: false, viga: '' };
@@ -264,7 +304,8 @@ const NIMED = ['Eagle', 'Birdie', 'Par', 'Bogey', 'Double', 'Triple+'];
 const koopia = x => JSON.parse(JSON.stringify(x));
 
 /** Ühe raja andmed h = {t vise, n kalle, k ketta ID, w tuul {s suund, v tugevus}, vead viske vead (null = hindamata, [] = nagu plaanis), r versiooni 1 protsent, p lisakaristus, q visked}
- *  q[i] = {z kuhu jõudis, m kaugus korvist, x paremale m, y pikalt m, puu, kar karistus +1, k täpp korvi pildil}. q[0] on draiv. */
+ *  q[i] = {z kuhu jõudis, m kaugus korvist, x paremale m, y pikalt m, puu, kar karistus +1, k täpp korvi pildil}. q[0] on draiv.
+ *  Rajakaardiga radadel ka c maandumiskoht ja l järgmise viske koht [x, y] korvist, d viske pikkus, o juhtum (ob, hz, saar, mando), puu on siis punkt. */
 function arvuta(h, par) {
   const liik = h.q.map((_, i) => viskeLiik(h.q, i)), n = l => liik.filter(x => x === l).length, viim = liik[liik.length - 1];
   const a = n('L'), c = n('3-10'), b = n('0-3'), pen = h.p + h.q.filter(v => v.kar).length;
@@ -290,6 +331,7 @@ function vanast(h) {
 function veadTekstist(t) { return !t ? null : t === PLAAN ? [] : t.split(', '); }
 function uuesVormis(r) {
   if (!r) return r;
+  r.rada = r.rada || 'Viimsi'; // enne versiooni 3 oli ainult Viimsi
   Object.keys(r.h).forEach(n => r.h[n] = vanast(r.h[n]));
   if (r.d && r.d.q) vanast(r.d);
   if (r.varu) vanast(r.varu);
@@ -301,10 +343,10 @@ function uuesVormis(r) {
 }
 function visatudKettad() { return [...new Set(ajalugu.flatMap(r => Object.values(r.h)).map(h => h.k).filter(Boolean))]; }
 const radu = r => (r.jrk || Object.keys(r.h).map(Number)).filter(n => r.h[n]);
-function ringiKokku(H) {
+function ringiKokku(H, K = KORVID) {
   const o = { n: 0, s: 0, d: 0, J: [0, 0, 0, 0, 0, 0], bue: 0, grh: 0, ocp: 0, icpS: 0, icpK: 0, ibp: 0, pen: 0, scr: 0, scrK: 0, hs: 0, hn: 0, shank: 0, plaan: 0, hinnatud: 0, vead: {}, joppas: [], raisku: [] };
   Object.keys(H).map(Number).sort((a, b) => a - b).forEach(n => {
-    const h = H[n], x = arvuta(h, KORVID[n - 1].par);
+    const h = H[n], x = arvuta(h, K[n - 1].par);
     o.n++; o.s += x.s; o.d += x.d; o.J[x.kl]++; o.bue += x.bue; o.grh += x.grh; o.ocp += x.ocp; o.icpS += x.icpS; o.icpK += x.icpK; o.ibp += x.ibp; o.pen += x.pen;
     if (x.scr !== null) { o.scrK++; o.scr += x.scr; }
     if (h.r === 0 || (h.vead || []).includes('Shank')) o.shank++; else if (h.r) { o.hs += h.r; o.hn++; }
@@ -329,22 +371,155 @@ function kettaJarjekord() {
   const n = kotis(), oma = A && A.d && A.d.k && !n.some(k => k.id === A.d.k) ? [ketas(A.d.k)] : [];
   return n.concat(oma).sort(kiiremEnne);
 }
+/** Varasemad visked samalt tiilt. Järvel on mõnel rajal PRO ja AM tii üks ja sama */
+const samaTii = (r, n) => r === RADA || !!(KORVID[n - 1].kaart && RAJAD[r] && RAJAD[r][n - 1].kaart && RAJAD[r][n - 1].kaart.rada === KORVID[n - 1].kaart.rada);
+const rajaLood = n => ajalugu.filter(r => samaTii(r.rada, n)).map(r => r.h[n]);
 /* Rullik algab sellest, mida sellel rajal kõige rohkem viskad (viimased 10 korda, viigi korral hilisem) */
 function tavaline(n) {
-  const v = ajalugu.map(r => r.h[n]).filter(h => h && h.t && kotis().some(k => k.id === h.k)).slice(-10), c = {};
+  const v = rajaLood(n).filter(h => h && h.t && kotis().some(k => k.id === h.k)).slice(-10), c = {};
   v.forEach((h, i) => { const q = h.t + '#' + h.k; c[q] = c[q] || { t: h.t, k: h.k, n: 0 }; c[q].n++; c[q].i = i; c[q].kalle = h.n; });
   return Object.values(c).sort((a, b) => b.n - a.n || b.i - a.i)[0] || null;
 }
-const viimatiRajal = n => ajalugu.map(r => r.h[n]).filter(h => h && h.t).pop() || null;
+const viimatiRajal = n => rajaLood(n).filter(h => h && h.t).pop() || null;
 
 /* ================= Pooleli ring ================= */
 const hoia = () => { if (A) A.v = vaade; pane('ring', A); };
 const tyhi = () => ({ t: null, n: null, k: null, w: null, vead: null, r: null, p: 0, q: [] });
-function rajale(n) { A.n = n; puu = ketid = tuulLahti = kaugusLahti = false; A.d = A.h[n] ? koopia(A.h[n]) : tyhi(); }
+function rajale(n) { A.n = n; puu = ketid = tuulLahti = kaugusLahti = false; A.m = {}; A.pk = 0; A.d = A.h[n] ? koopia(A.h[n]) : tyhi(); }
 function jargmine(n) { for (let i = 1; i <= 18; i++) { const k = (n - 1 + i) % 18 + 1; if (!A.h[k]) return k; } return null; }
 /** Kus ketas on ja mis ekraan sinna käib */
 const asub = () => A.d.q.length ? A.d.q[A.d.q.length - 1].z : 'tii';
-const viskeVaade = () => valmis(A.d) ? 'skoor' : ringis(asub()) ? 'putt' : 'kaart';
+const viskeVaade = () => valmis(A.d) ? 'skoor' : ringis(asub()) && !A.pk ? 'putt' : 'kaart';
+
+/* ================= Rajakaart ja lennujoon ================= */
+const kaugel = (a, b = [0, 0]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const r1 = x => Math.round(x * 10) / 10 || 0;
+const tsoon = p => kaugel(p) <= 3 ? '0-3' : kaugel(p) <= 10 ? '3-10' : '10+';
+function onSees(p, h) { // punkt hulknurgas
+  let s = false;
+  for (let i = 0, j = h.length - 1; i < h.length; j = i++) if ((h[i][1] > p[1]) !== (h[j][1] > p[1]) && p[0] < (h[j][0] - h[i][0]) * (p[1] - h[i][1]) / (h[j][1] - h[i][1]) + h[i][0]) s = !s;
+  return s;
+}
+/** Lennu kuju sihtimissuuna suhtes, parem käsi BH. Alguses pöörab turn ketast paremale, lõpus fade vasakule.
+ *  Arvud on sätitud Jonatani kirjelduste järgi: Wave flat triivib paremale, Wave 10° hyzer lendab peaaegu otse */
+function lend(kalle, turn, fade) {
+  const n = 60, algus = Math.max(.4, Math.min(.82, .72 - .07 * Math.max(0, turn + fade))), P = [[0, 0]];
+  let nurk = kalle, v = 0, x = 0, y = 0;
+  for (let i = 0; i < n; i++) {
+    const t = (i + .5) / n;
+    if (t > .05 && t < .3) nurk -= turn * 9 / .25 / n;
+    if (t > algus) nurk -= fade * 75 / (1 - algus) / n;
+    v += 1.5 * Math.sin(Math.max(-70, Math.min(70, nurk)) * Math.PI / 180) / n;
+    x += v / n; y += (1 - .6 * t) / .7 / n; P.push([x, y]);
+  }
+  return P;
+}
+/** Draivi kuju: vise, kalle, ketta numbrid ja jõud (kui kaugele lendas võrreldes ketta tavalise pikkusega) */
+function draiviKuju(d, m) {
+  const [kasi, kuju] = d.t.split(' '), k = ketas(d.k), l = k && k.l.length ? k.l : [7, 5, -1, 2], n = d.n || 10;
+  const j = m ? Math.max(.4, Math.min(1.15, m / (35 + 6 * l[0]))) : 1;
+  return lend({ hyzer: -n, anny: n, flex: 25, flat: 0 }[kuju] || 0, l[2] * Math.pow(j, 1.5), l[3] * (1.5 - j / 2)).map(p => kasi === 'FH' ? [-p[0], p[1]] : p);
+}
+/** Asetab kuju nii, et see algab punktis a ja lõpeb punktis b */
+function joon(a, b, kuju) {
+  if (!kuju) kuju = Array.from({ length: 41 }, (_, i) => [0, i / 40]);
+  const e = kuju[kuju.length - 1], q = e[0] * e[0] + e[1] * e[1], dx = b[0] - a[0], dy = b[1] - a[1], u = (dx * e[0] + dy * e[1]) / q, w = (dy * e[0] - dx * e[1]) / q;
+  return kuju.map(p => [a[0] + p[0] * u - p[1] * w, a[1] + p[0] * w + p[1] * u]);
+}
+/** Lähim punkt piirijoonel ja sealt 1 m risti sisse */
+function joonelt(p, ob) {
+  let b = null;
+  ob.jooned.forEach(j => j.slice(1).forEach((s, i) => {
+    const r = j[i], L = kaugel(r, s); if (!L) return;
+    const t = Math.max(0, Math.min(1, ((p[0] - r[0]) * (s[0] - r[0]) + (p[1] - r[1]) * (s[1] - r[1])) / L / L)), q = [r[0] + t * (s[0] - r[0]), r[1] + t * (s[1] - r[1])], m = kaugel(p, q);
+    if (!b || m < b.m) b = { m, q, n: [(s[1] - r[1]) / L, (r[0] - s[0]) / L] };
+  }));
+  const k = z => [r1(b.q[0] + z * b.n[0]), r1(b.q[1] + z * b.n[1])];
+  return onSees(k(1), ob.sees) ? k(1) : k(-1);
+}
+/** Kust jätkad pärast tavalist OB-d: koht, kus lennujoon viimati piiri ületas, 1 m sees */
+function obKoht(tee, c, ob) {
+  for (let i = tee.length - 2; i >= 0; i--) if (onSees(tee[i], ob.sees) && !onSees(tee[i + 1], ob.sees)) {
+    let a = tee[i], b = tee[i + 1];
+    for (let k = 0; k < 12; k++) { const h = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (onSees(h, ob.sees)) a = h; else b = h; }
+    return joonelt(a, ob);
+  }
+  return joonelt(c, ob);
+}
+/** Kust järgmine vise tehakse. null = ei tea (näiteks möödas putt veeres kaugele) */
+function alus() { const q = A.d.q, v = q[q.length - 1]; return v ? v.l || v.c || null : KORVID[A.n - 1].kaart.rada[0]; }
+/** Kõik, mis kaardil märgitud täpi kohta teada on */
+function seis() {
+  const M = A.m, k = KORVID[A.n - 1].kaart, esimene = !A.d.q.length, a = alus(), c = M.c;
+  if (!c) return { a };
+  const d = a ? kaugel(a, c) : null, kuju = m => esimene && A.d.t ? draiviKuju(A.d, m) : null;
+  const tee = !a ? [c] : M.p ? joon(a, M.p, kuju(0)).concat(joon(M.p, c)) : joon(a, c, kuju(d));
+  let o = '', l = null;
+  if (k.ob && !onSees(c, k.ob.sees)) { o = k.saar && esimene ? 'saar' : 'ob'; l = o === 'saar' ? k.dz : M.l || obKoht(tee, c, k.ob); }
+  else if (k.hz && (k.hz.ala ? onSees(c, k.hz.ala) : !onSees(c, k.hz.sees))) o = 'hz';
+  return { a, c, d, tee, o, l, m: kaugel(l || c) };
+}
+const LAI = 380, KORGE = 590;
+/** Mis osa rajast on näha: s pikslit meetris, cx keskkoht, y0 alumine serv */
+function aken(suur) {
+  if (suur) return { s: 9.5, cx: 0, y0: -35 };
+  const k = KORVID[A.n - 1].kaart, xs = k.rada.map(p => p[0]), piirid = [k.ob, k.hz].filter(Boolean).flatMap(o => o.jooned.flat()).map(p => p[1]);
+  const y1 = k.rada[0][1] - 7, y2 = Math.max(13, Math.min(24, Math.max(...piirid, 0)) + 4), x1 = Math.min(...xs) - 16, x2 = Math.max(...xs) + 16;
+  const s = Math.min(LAI / (x2 - x1), KORGE / (y2 - y1));
+  return { s, cx: (x1 + x2) / 2, y0: y1 - (KORGE / s - (y2 - y1)) / 2 };
+}
+const suurelt = () => A.m.z !== undefined ? A.m.z : A.d.q.length > 0 && (!alus() || kaugel(alus()) <= 45);
+function rajapilt(S) {
+  const K = KORVID[A.n - 1], k = K.kaart, suur = suurelt(), { s, cx, y0 } = aken(suur), X = x => +(LAI / 2 + (x - cx) * s).toFixed(1), Y = y => +(KORGE - (y - y0) * s).toFixed(1);
+  const P = a => a.map((p, i) => (i ? 'L' : 'M') + X(p[0]) + ' ' + Y(p[1])).join(''), t0 = k.rada[0], g = suur ? 5 : 10, null0 = suur ? [0, 0] : t0, taust = `M0 0H${LAI}V${KORGE}H0Z`;
+  let v = '', kiri = '';
+  for (let x = null0[0] + Math.ceil((cx - LAI / 2 / s - null0[0]) / g) * g; x < cx + LAI / 2 / s; x += g) v += `M${X(x)} 0V${KORGE}`;
+  for (let i = Math.ceil((y0 - null0[1]) / g); null0[1] + i * g < y0 + KORGE / s; i++) {
+    const y = Y(null0[1] + i * g); v += `M0 ${y}H${LAI}`;
+    if (!suur && i > 0 && y > 20 && (s > 4.6 || i % 2 === 0)) kiri += `<text x="6" y="${y - 4}">${i * 10} m</text>`;
+  }
+  const ala = (o, varv) => !o ? '' : `<path d="${o.ala ? P(o.ala) + 'Z' : taust + P(o.sees) + 'Z'}" fill-rule="evenodd" fill="${varv}" opacity=".16"/>${o.jooned.map(j => `<path d="${P(j)}" fill="none" stroke="${varv}" stroke-width="2.5"/>`).join('')}`;
+  const silt2 = (o, t, varv) => !o ? '' : o.ala ? `<text x="${X(o.ala.reduce((a, p) => a + p[0], 0) / o.ala.length)}" y="${Y(Math.max(...o.ala.map(p => p[1])) - 6)}" text-anchor="middle" fill="${varv}">${t}</text>` : o.jooned.flatMap(j => j.slice(1).map((q, i) => [kaugel(j[i], q), j[i], q])).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([L, a, b]) => {
+    const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = [(b[1] - a[1]) / L, (a[0] - b[0]) / L], z = onSees([m[0] + n[0], m[1] + n[1]], o.sees) ? -1 : 1, w = 20 / s, x = X(m[0] + z * n[0] * w), y = Y(m[1] + z * n[1] * w);
+    return x < 14 || x > LAI - 14 || y < 16 || y > KORGE - 8 ? '' : `<text x="${x}" y="${y + 5}" text-anchor="middle" fill="${varv}">${t}</text>`;
+  }).join('');
+  const tapp = (p, varv, r = 12) => `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${r}" fill="${varv}" stroke="#fff" stroke-width="3"/>`;
+  const M = A.m;
+  return `<svg id="kaart" viewBox="0 0 ${LAI} ${KORGE}" role="img" aria-label="${A.n}. raja kaart. Puuduta kohta, kuhu ketas jäi"><defs><clipPath id="serv"><rect width="${LAI}" height="${KORGE}" rx="14"/></clipPath></defs><g clip-path="url(#serv)" font-size="14" font-weight="600" fill="var(--ink)">
+    <rect width="${LAI}" height="${KORGE}" fill="var(--mets)"/><path d="${P(k.rada)}" fill="none" stroke="var(--pind)" stroke-width="${10 * s}" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${v}" stroke="var(--ink)" opacity=".15" fill="none"/>${ala(k.ob, 'var(--viga)')}${ala(k.hz, 'var(--kuld)')}
+    ${k.mando ? `<path d="${P(k.mando)}" stroke="#e8641b" stroke-width="3" stroke-dasharray="7 6"/><circle cx="${X(k.mando[0][0])}" cy="${Y(k.mando[0][1])}" r="9" fill="#e8641b"/><text x="${X(k.mando[0][0])}" y="${Y(k.mando[0][1]) + 5}" text-anchor="middle" font-size="12" fill="#fff">M</text>` : ''}
+    <path d="${P(k.rada)}" fill="none" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="5 7"/>
+    <g fill="none" stroke="#2f6fe0" stroke-width="2"><circle cx="${X(0)}" cy="${Y(0)}" r="${3 * s}"/><circle cx="${X(0)}" cy="${Y(0)}" r="${10 * s}" stroke-dasharray="6 5"/></g><circle cx="${X(0)}" cy="${Y(0)}" r="5"/>
+    <rect x="${X(t0[0]) - 9}" y="${Y(t0[1])}" width="18" height="11" rx="2"/>${suur ? `<text x="${X(0)}" y="${Y(3) - 5}" text-anchor="middle">3 m</text><text x="${X(0)}" y="${Y(10) - 5}" text-anchor="middle">10 m</text>` : ''}
+    ${k.dz ? `<rect x="${X(k.dz[0]) - 15}" y="${Y(k.dz[1]) - 10}" width="30" height="20" rx="4" fill="#f9943b"/><text x="${X(k.dz[0])}" y="${Y(k.dz[1]) + 5}" text-anchor="middle" fill="#3a1700">DZ</text>` : ''}
+    ${kiri}${silt2(k.ob, 'OB', 'var(--viga)')}${silt2(k.hz, 'HZ', 'var(--kuld)')}
+    ${S.a && A.d.q.length ? `<circle cx="${X(S.a[0])}" cy="${Y(S.a[1])}" r="8" fill="var(--pind)" stroke="#2f6fe0" stroke-width="3"/>` : ''}
+    ${S.c && S.a ? `<path d="${P(S.tee)}" fill="none" stroke="#2f6fe0" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>` : ''}
+    ${M.p ? `<path d="M${X(M.p[0]) - 9} ${Y(M.p[1]) - 9}l18 18m0 -18l-18 18" stroke="var(--viga)" stroke-width="5" stroke-linecap="round"/>` : ''}
+    ${S.c ? tapp(S.c, S.o && S.o !== 'hz' ? 'var(--viga)' : S.o ? '#c98a00' : '#2f6fe0') + (S.o === 'ob' ? tapp(S.l, '#f9943b') : '') : ''}</g></svg>`;
+}
+/** Rida kaardi kohal: mida puudutada või mida äpp täpist aru sai */
+function kaardiRida(S) {
+  const M = A.m, m = x => Math.round(x), kast = (k, b, w, a) => `<${a ? 'button data-a="nihuta"' : 'div'} class="eelmine kindel ${k}"><b>${b}</b><small>${w}</small></${a ? 'button' : 'div'}>`;
+  if (M.ootab === 'p') return kast('', 'Kus oli puu?', 'Puuduta kohta, kus ketas puud tabas');
+  if (M.ootab === 'l') return kast('halb', 'Kust ketas välja läks?', 'Puuduta OB joont õiges kohas');
+  if (!S.c) return A.pk ? kast('', 'Putt läks OB-sse', 'Puuduta kohta, kuhu ketas jäi') : A.d.q.length ? eelmine() : kast('', 'Kuhu maandus?', M.p ? 'Puu on märgitud. Nüüd puuduta maandumiskohta' : 'Puuduta kohta kaardil');
+  if (S.o === 'ob') return kast('halb', `OB, +1 · viskad ${m(S.m)} m pealt`, 'Vale koht? Vajuta siia ja puuduta õiget', 1);
+  if (S.o === 'saar') return kast('halb', 'Saarest mööda, +1', `Jätkad DZ-st, ${m(S.m)} m korvini`);
+  if (S.o === 'hz') return kast('hz', 'Hazard, +1', `Jätkad samast kohast, ${m(S.m)} m korvini`);
+  return kast('', `${m(S.m)} m korvini`, `${S.d === null ? '' : `Lendas ${m(S.d)} m`}${M.p && S.a ? ` · puu ${m(kaugel(S.a, M.p))} m peal` : ' · vale koht, puuduta uuesti'}`.replace(/^ · /, ''));
+}
+function kaardiPuude(e) {
+  if (Date.now() < lukus) return;
+  const svg = document.getElementById('kaart'), q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()), { s, cx, y0 } = aken(suurelt());
+  if (q.x < 0 || q.y < 0 || q.x > LAI || q.y > KORGE) return;
+  const p = [r1(cx + (q.x - LAI / 2) / s), r1(y0 + (KORGE - q.y) / s)], M = A.m, ob = KORVID[A.n - 1].kaart.ob;
+  if (M.ootab === 'p') M.p = p;
+  else if (M.ootab === 'l') M.l = joonelt(p, ob);
+  else { if (!M.c && M.z === undefined && !suurelt() && kaugel(p) <= 12) M.z = true; M.c = p; M.l = null; } // korvi lähedal suurendame, et saaks täpsustada
+  M.ootab = null; hoia(); joonista();
+}
 
 /* ================= Ikoonid ================= */
 const I = {
@@ -390,22 +565,24 @@ function olek() {
   return sync.viga ? 'Kõik ringid on tabelis. ' + sync.viga : 'Kõik ringid on tabelis';
 }
 const jalg = (...x) => `<div class="jalg">${x.map(b => b ? `<button class="tekst" data-a="${b[0]}" ${b[2] ? `data-x="${b[2]}"` : ''}>${b[1]}</button>` : '<span></span>').join('')}</div>`;
-const pea = n => { const k = KORVID[n - 1]; return `<div class="korv"><span class="nr">${n}</span><div><b>Par ${k.par} · ${k.m} m</b><span class="dim">${esc(k.k)}${k.z ? `<br>${esc(k.z)}` : ''}</span></div></div>`; };
+const pea = n => { const k = KORVID[n - 1]; return `<div class="korv"><span class="nr">${n}</span><div><b>Par ${k.par} · ${k.m} m</b><span class="dim">${[k.k, k.z].filter(Boolean).map(esc).join('<br>')}</span></div></div>`; };
 const metrix = a => '<div class="metrix">' + a.map(([n, v]) => `<div><small>${n}</small><b>${v}</b></div>`).join('') + '</div>';
 const hinnangT = h => h.vead ? (h.vead.length ? h.vead.map((v, i) => i ? v[0].toLowerCase() + v.slice(1) : v).join(', ') : PLAAN) : h.r !== null ? h.r + '%' : '';
 /** Rida ekraani ülaosas: mis just kirja läks */
 function eelmine() {
   const q = A.d.q; if (!q.length) return '';
   const v = q[q.length - 1], [a, b] = viskedT(A.d).pop(), halb = v.kar || (ringis(viskeLiik(q, q.length - 1)) && v.z !== 'sees');
-  return `<div class="eelmine ${halb ? 'halb' : ''}"><b>✓ ${esc(a)}: ${esc(b)}</b><small>${v.kar ? 'Nüüd viskad DZ-st, järgmine' : 'Järgmine'} on ${visketeNr()}. vise</small></div>`;
+  return `<div class="eelmine ${halb ? 'halb' : ''}"><b>✓ ${esc(a)}: ${esc(b)}</b><small>${v.z === 'DZ' ? 'Nüüd viskad DZ-st, järgmine' : 'Järgmine'} on ${visketeNr()}. vise${v.l || v.c ? `, ${Math.round(kaugel(v.l || v.c))} m korvini` : ''}</small></div>`;
 }
 const rohk = (n, x) => `<button data-a="${n[0]}" ${n[1] !== undefined ? `data-x="${n[1]}"` : ''} aria-pressed="${!!x}">${n[2]}</button>`;
+const JUHTUM = { ob: 'OB', hz: 'Hazard', saar: 'Saarest mööda', mando: 'Mandost mööda' };
 /** Visked sõnadega: skoori ja paranduse ekraanile */
 function viskedT(h) {
   return h.q.map((v, i) => {
     const l = viskeLiik(h.q, i), putt = ringis(l);
     const nimi = l === 'D' ? 'Draiv' : l === 'L' ? (v.z === 'sees' ? 'Kaugelt' : 'Lähenemine') : 'Putt ' + TSOON[l];
-    const kuhu = v.kar ? KORVID[A.n - 1].nupp.replace(/^[SM]/, t => t.toLowerCase()) + ', +1' : v.z === 'sees' ? 'sees' + (v.k ? ', ' + v.k : '') : putt ? 'mööda' + (v.k ? ', ' + v.k : '')
+    const kuhu = v.kar ? (JUHTUM[v.o] || KORVID[A.n - 1].nupp || '').replace(/^[SMH]/, t => t.toLowerCase()) + ', +1' : v.z === 'sees' ? 'sees' + (v.k ? ', ' + v.k : '') : putt ? 'mööda' + (v.k ? ', ' + v.k : '')
+      : v.c && l === 'D' && v.d ? `${Math.round(v.d)} m, jäi ${Math.round(v.m)} m korvist`
       : v.m !== undefined ? Math.round(v.m) + ' m peale' + (v.m >= 1 ? ', ' + kylg(v) : '') : TSOON[v.z] || 'märgitud';
     return [nimi, kuhu + (v.puu ? ', puu' : '')];
   });
@@ -414,7 +591,8 @@ const E = {
   kodu() {
     const n = A ? A.n : algkorv, tehtud = A ? Object.keys(A.h).length : 0, k = kotisN();
     return `<div class="ylal"><h1>${RADA}</h1><button class="ikoon" data-a="teema" aria-label="${teema === 'hele' ? 'Vaheta tumedaks' : 'Vaheta heledaks'}">${teema === 'hele' ? I.kuu : I.paike}</button></div>
-    <div class="dim">18 rada · par 58 · 1698 m</div>
+    <div class="dim">18 rada · par ${KORVID.reduce((a, k) => a + k.par, 0)} · ${KORVID.reduce((a, k) => a + k.m, 0)} m</div>
+    ${A ? '' : `<div class="nupud" style="--k:3" role="group" aria-label="Rada">${Object.keys(RAJAD).map(r => rohk(['rada', r, r], r === RADA)).join('')}</div>`}
     <button class="rada" data-a="kott" data-x="kodu"><b>Täna kotis</b><span class="dim">${k ? ketastT(k) : 'vali kettad'} ›</span></button>
     <div class="veni"></div>
     <div class="dim">${A ? `Ring on pooleli, märgitud ${tehtud}. Vali rada, kust jätkad.` : 'Millisest rajast alustad?'}</div>
@@ -444,7 +622,15 @@ const E = {
     <div class="vead">${VEAD.map(([t]) => `<button role="checkbox" data-a="viga" data-x="${t}" aria-checked="${on.includes(t)}"><i class="lin">${I.linn}</i>${veaPilt(t, d.t)}<span>${t}</span></button>`).join('')}</div>
     <button class="suur ${on.length ? '' : 'hea'}" id="hinnatud" data-a="hinnatud">${on.length ? 'Edasi' : PLAAN}</button>${jalg(['tagasi', 'Tagasi'])}`;
   },
-  kaart() { // kuni rajakaarte ei ole, küsime ainult kaugust
+  kaart() {
+    const K = KORVID[A.n - 1]; if (!K.kaart) return E.kaugused();
+    const draiv = !A.d.q.length, S = seis(), M = A.m, suur = suurelt();
+    return `<h1>${A.n}. rada: ${A.pk ? 'putt' : draiv ? 'draiv' : asub() === 'DZ' ? visketeNr() + '. vise' : 'lähenemine'}</h1>${kaardiRida(S)}
+    <div class="kaardikast">${rajapilt(S)}<button class="suum" data-a="suum">${suur ? 'Kogu rada' : 'Korvi juurde'}</button></div>
+    <div class="kaks ${K.kaart.mando && draiv ? 'kolm3' : ''}">${K.kaart.mando && draiv ? '<button class="halb" data-a="mando">Mandost mööda</button>' : ''}<button data-a="puu" aria-pressed="${!!M.p || M.ootab === 'p'}">Tabas puud</button><button class="edasi" data-a="kinnita" ${S.c ? '' : 'disabled'}>${S.c && !S.o && S.m <= 10 ? `Edasi: ${Math.max(1, Math.round(S.m))} m putt` : 'Edasi'}</button></div>
+    ${jalg(['tagasi', 'Tagasi'], A.pk ? null : ['laksSisse', draiv ? 'Ace!' : 'Läks sisse'])}`;
+  },
+  kaugused() { // kuni Viimsi rajakaarte ei ole, küsime ainult kaugust
     const draiv = !A.d.q.length, K = KORVID[A.n - 1], kar = K.nupp ? `<button class="halb" data-a="karistus">${K.nupp}</button>` : '';
     const puuN = draiv ? `<button data-a="puu" aria-pressed="${puu}">Tabas puud</button>` : '';
     return `<h1>${A.n}. rada: ${draiv ? 'draiv' : asub() === 'DZ' ? visketeNr() + '. vise' : 'lähenemine'}</h1>${eelmine()}<div class="dim">Kui kaugele korvist ketas jäi?</div><div class="veni"></div>
@@ -452,15 +638,15 @@ const E = {
     ${kar || puuN ? `<div class="kaks" style="${kar && puuN ? '' : 'grid-template-columns:1fr'}">${kar}${puuN}</div>` : ''}${jalg(['tagasi', 'Tagasi'])}`;
   },
   putt() {
-    const z = asub(), K = KORVID[A.n - 1], halb = 'fill="var(--halb)" stroke="var(--viga)" stroke-width="2"';
+    const z = asub(), K = KORVID[A.n - 1], v0 = A.d.q[A.d.q.length - 1], koht = v0.l || v0.c, kust = koht ? Math.max(1, Math.round(kaugel(koht))) + ' m' : TSOON[z], halb = 'fill="var(--halb)" stroke="var(--viga)" stroke-width="2"';
     const serv = [['võru pihta', 58, 'võru'], ['korvi serva', 366, 'korvi serv']].map(([n, y, t]) => ketid ? `<rect x="70" y="${y}" width="220" height="34" rx="8" fill="none" stroke="var(--dim)" stroke-width="2" opacity=".5"/>`
       : `<g role="button" tabindex="0" data-a="pt" data-x="${n}" aria-label="${n}, mööda"><rect x="70" y="${y}" width="220" height="34" rx="8" ${halb}/><text x="180" y="${y + 22}" text-anchor="middle" font-size="16" fill="var(--viga)">${t}</text></g>`).join('');
-    return `<h1>${ketid ? 'Kust kettidest välja?' : 'Putt ' + TSOON[z]}</h1>${ketid ? `<div class="eelmine halb"><b>Putt ${TSOON[z]}: mööda</b><small>Puuduta kohta, kust ketas välja tuli</small></div>` : eelmine()}
+    return `<h1>${ketid ? 'Kust kettidest välja?' : 'Putt ' + kust}</h1>${ketid ? `<div class="eelmine halb"><b>Putt ${kust}: mööda</b><small>Puuduta kohta, kust ketas välja tuli</small></div>` : eelmine()}
     ${kaugusLahti ? `<div class="nupud" style="--k:3" role="group" aria-label="Kui kaugelt">${[['0-3', '0–3 m'], ['3-10', '3–10 m'], ['10+', 'Üle 10 m']].map(([v, t]) => rohk(['kaugus', v, t], v === z)).join('')}</div>` : ''}
     <svg id="korv" viewBox="0 -20 360 540" role="group" aria-label="Kuhu putt läks"><g fill="none" stroke="var(--dim)" stroke-width="2" opacity=".6"><path d="M180 44V498" stroke-width="7"/><path d="M84 90C84 210 120 320 172 370M276 90C276 210 240 320 188 370"/><path d="M70 392H290L268 452H92Z" stroke-width="3"/></g>${serv}
     ${TAPID.filter(t => t[3] || !ketid).map(([x, y, n, s]) => { const sees = s && !ketid; return `<g role="button" tabindex="0" data-a="${sees ? 'ps' : 'pt'}" data-x="${ketid ? 'kettidest välja, ' : ''}${n}" aria-label="${n}, ${sees ? 'sees' : 'mööda'}"><circle cx="${x}" cy="${y}" r="32" fill="transparent"/><circle class="t" cx="${x}" cy="${y}" r="25" ${sees ? 'fill="var(--hea)" stroke="var(--heatekst)" stroke-width="2"' : halb}/></g>`; }).join('')}</svg>
     <button class="halb ketid" data-a="ketid" aria-pressed="${ketid}">${ketid ? '✓ ' : ''}Kettidest välja</button>
-    ${jalg(['tagasi', 'Tagasi'], ketid || !K.nupp || A.n === 16 ? null : ['karistus', K.nupp], ketid ? null : ['muudaKaugust', 'Muuda kaugust'])}`;
+    ${jalg(['tagasi', 'Tagasi'], ketid ? null : K.kaart ? (K.kaart.ob || K.kaart.hz ? ['puttob', K.kaart.ob ? 'OB' : 'Hazard'] : null) : !K.nupp || A.n === 16 ? null : ['karistus', K.nupp], ketid ? null : ['muudaKaugust', 'Muuda kaugust'])}`;
   },
   skoor() {
     const d = A.d, K = KORVID[A.n - 1], x = arvuta(d, K.par), o = ringiKokku(A.h);
@@ -507,7 +693,7 @@ const E = {
     <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(url)}" aria-label="Veebirakenduse aadress" aria-describedby="uviga">
     <div class="viga" id="uviga" aria-live="polite"></div>
     <button class="suur" data-a="yhenda">${url ? 'Kontrolli ja uuenda' : 'Ühenda'}</button>
-    <div>${esc(olek())}<div class="dim">Telefonis on ${ajalugu.length} ringi ja ${kettad.length} ketast. Versioon 2.1.</div></div><div class="veni"></div>${jalg(['tagasi', 'Tagasi'])}`;
+    <div>${esc(olek())}<div class="dim">Telefonis on ${ajalugu.length} ringi ja ${kettad.length} ketast. Versioon 3.</div></div><div class="veni"></div>${jalg(['tagasi', 'Tagasi'])}`;
   }
 };
 /** Mitmes vise on järgmine, karistused kaasa arvatud */
@@ -522,10 +708,11 @@ function tuuleroos() {
   return `<div class="roos"><b>Kuhu tuul puhub?</b><span class="dim">Sisemine ring nõrk, välimine tugev. Korv on üleval.</span><svg viewBox="0 0 300 300" role="group" aria-label="Tuule suund">${t}</svg></div>`;
 }
 function joonista(ules) {
-  app.className = vaade;
+  app.className = vaade + (vaade === 'kaart' && KORVID[A.n - 1].kaart ? ' raj' : '');
   app.innerHTML = E[vaade]();
   if (ules) scrollTo(0, 0);
   if (vaade === 'tiil') rullid();
+  if (app.className === 'kaart raj') document.getElementById('kaart').addEventListener('click', kaardiPuude);
 }
 
 /* Rullikud */
@@ -534,7 +721,7 @@ function rullid(hoiaT, hoiaK) {
   const tav = tavaline(A.n), e = hoiaT ? { t: hoiaT, k: hoiaK } : A.d.t ? A.d : tav || viimane() || { t: 'BH flat', k: null };
   let tyyp = e.t; if (!hoiaT) kalle = A.d.t ? A.d.n : tav ? tav.kalle : null;
   const kaldeRida = t => { // kallet küsime ainult hyzeri ja anny puhul
-    if (t !== tyyp) { tyyp = t; const v = ajalugu.map(r => r.h[A.n]).filter(h => h && h.t === t).pop(); kalle = v ? v.n : null; }
+    if (t !== tyyp) { tyyp = t; const v = rajaLood(A.n).filter(h => h && h.t === t).pop(); kalle = v ? v.n : null; }
     naitaKallet(t);
   };
   [['tyyp', e.t], ['ketas', e.k]].forEach(([id, v]) => {
@@ -560,7 +747,7 @@ function tuulega(f) { const [t, k] = rullikust(), n = kalle; f(); hoia(); app.in
 /** Lisab ühe viske ja läheb sinna, kuhu ketas jõudis. Viivitus on selleks, et näeksid, kuhu puudutasid. */
 function vise(v, viivitus) {
   if (!A.d.q.length && puu) v.puu = 1;
-  puu = ketid = kaugusLahti = false;
+  puu = ketid = kaugusLahti = false; A.m = {}; A.pk = 0;
   A.d.q.push(v);
   if (valmis(A.d)) { A.h[A.n] = koopia(A.d); if (!A.jrk.includes(A.n)) A.jrk.push(A.n); }
   vaade = viskeVaade(); hoia();
@@ -586,9 +773,11 @@ function tagasi() {
   if (vaade === 'skoor' && A.muuda) return mine(muudetud());
   if (vaade === 'tiil' && A.muuda) { A.h[A.n] = A.varu; return mine(muudetud()); } // parandus jäi pooleli: endine jääb alles
   if (vaade === 'hinnang') return mine('tiil');
+  if (vaade === 'kaart' && A.pk) { A.pk = 0; A.m = {}; return mine('putt'); }
   if (vaade === 'kaart' || vaade === 'putt' || vaade === 'skoor') {
     if (!A.d.q.length) return mine(A.d.t ? 'hinnang' : 'tiil');
-    const v = A.d.q.pop(); puu = !A.d.q.length && !!v.puu; delete A.h[A.n]; // võtab viimase viske tagasi
+    const v = A.d.q.pop(); puu = !v.c && !A.d.q.length && !!v.puu; delete A.h[A.n]; // võtab viimase viske tagasi
+    A.m = v.c && !ringis(asub()) ? { c: v.c, p: v.puu || null, l: v.o === 'ob' ? v.l : null } : {}; // täpp jääb alles, et saaks parandada
     return mine(viskeVaade());
   }
   mine('kodu');
@@ -614,11 +803,12 @@ const T = {
   tagasi,
   teema() { teema = teema === 'hele' ? 'tume' : 'hele'; pane('teema', teema); if (!E[vaade] || (vaade !== 'kodu' && vaade !== 'seaded' && vaade !== 'kott' && !A)) vaade = 'kodu';
 varvi(); joonista(); },
+  rada(x) { if (A) return; seaRada(x); pane('rada', x); algkorv = 1; joonista(); },
   vali(x) { const n = +x; if (A && A.h[n]) return muuda(n, 'kodu'); if (A) { if (n !== A.n) rajale(n); hoia(); } else algkorv = n; joonista(); },
   alusta() {
     if (!A) {
       const d = new Date();
-      A = { id: 'R' + Date.now(), kp: d.getFullYear() + '-' + kaks(d.getMonth() + 1) + '-' + kaks(d.getDate()), algus: kaks(d.getHours()) + ':' + kaks(d.getMinutes()), h: {}, jrk: [], muuda: null };
+      A = { id: 'R' + Date.now(), rada: RADA, kp: d.getFullYear() + '-' + kaks(d.getMonth() + 1) + '-' + kaks(d.getDate()), algus: kaks(d.getHours()) + ':' + kaks(d.getMinutes()), h: {}, jrk: [], muuda: null };
       rajale(algkorv);
     }
     if (A.h[A.n]) { const j = jargmine(A.n); if (!j) return mine('lopp'); rajale(j); }
@@ -646,7 +836,26 @@ varvi(); joonista(); },
     if (A.par) { A.par = 0; salvestaRada(); return mine('paranda'); }
     mine(viskeVaade());
   },
-  puu() { puu = !puu; joonista(); },
+  puu() {
+    if (KORVID[A.n - 1].kaart) { const M = A.m; if (M.p) M.p = null; else M.ootab = M.ootab === 'p' ? null : 'p'; hoia(); } else puu = !puu;
+    joonista();
+  },
+  nihuta() { A.m.ootab = 'l'; hoia(); joonista(); },
+  suum() { A.m.z = !suurelt(); hoia(); joonista(); },
+  mando() { vise({ z: 'DZ', kar: 1, o: 'mando', l: KORVID[A.n - 1].kaart.dz }); },
+  laksSisse() { const v = { z: 'sees' }; if (A.m.p) v.puu = A.m.p; vise(v); },
+  puttob() { A.pk = 1; A.m = {}; mine('kaart'); },
+  kinnita() {
+    const S = seis(); if (!S.c) return;
+    const v = { z: S.o === 'saar' ? 'DZ' : tsoon(S.l || S.c), m: r1(kaugel(S.c)), c: S.c };
+    if (S.a) {
+      v.d = r1(S.d); const L = kaugel(S.a), u = L > .5 ? [-S.a[0] / L, -S.a[1] / L] : [0, 1];
+      v.x = r1(S.c[0] * u[1] - S.c[1] * u[0]); v.y = r1(S.c[0] * u[0] + S.c[1] * u[1]); // viskesuuna suhtes: paremale ja pikalt
+    }
+    if (A.m.p) v.puu = A.m.p;
+    if (S.o) { v.o = S.o; v.kar = 1; if (S.l) v.l = S.l; }
+    vise(v);
+  },
   koht(x) { vise({ z: x }); },
   karistus() { vise({ z: 'DZ', kar: 1 }); },
   ketid() { ketid = !ketid; kaugusLahti = false; joonista(); },
@@ -657,7 +866,7 @@ varvi(); joonista(); },
   paranda() { mine('paranda'); },
   parTiil() { A.par = 1; mine('tiil'); },
   parHinnang() { if (!A.d.t) return teade('Vali enne vise ja ketas'); A.par = 1; mine('hinnang'); },
-  parVisked() { A.d.q = []; delete A.h[A.n]; mine('kaart'); },
+  parVisked() { A.d.q = []; A.m = {}; A.pk = 0; delete A.h[A.n]; mine('kaart'); },
   lisakar(x) { A.d.p = Math.max(0, Math.min(9, A.d.p + +x)); salvestaRada(); joonista(); },
   kott(x) { kottTagasi = x; mine('kott'); saada(); },
   linnuke(x, b) {
@@ -674,7 +883,7 @@ varvi(); joonista(); },
   lopeta() { mine('lopp'); },
   muudaRada(x) { muuda(+x, 'lopp'); },
   salvesta() {
-    const r = { id: A.id, kp: A.kp, algus: A.algus, h: A.h, jrk: A.jrk };
+    const r = { id: A.id, rada: A.rada, kp: A.kp, algus: A.algus, h: A.h, jrk: A.jrk };
     const uued = ajalugu.filter(x => x.id !== r.id).concat(r), o2 = ootel.filter(x => x !== r.id).concat(r.id);
     if (!pane('ajalugu', uued) || !pane('ootel', o2)) return kysi('Ringi ei saanud salvestada', 'Telefoni mälu ei luba kirjutada. Ring on ekraanil alles, ära sulge äppi. Vabasta ruumi ja proovi uuesti.', [['sulge', 'Selge', 'suur']]);
     ajalugu = uued; ootel = o2; A = null; pane('ring', null); algkorv = 1; mine('kodu');
@@ -704,18 +913,18 @@ document.addEventListener('keydown', e => {
 /* ================= Google Sheets ================= */
 /** Veergude järjekord peab klappima Code.gs-i PAIS-iga */
 function read(r) {
-  const o = ringiKokku(r.h), jrk = radu(r), tyh = x => x === undefined || x === null ? '' : x;
+  const KK = RAJAD[r.rada], o = ringiKokku(r.h, KK), jrk = radu(r), tyh = x => x === undefined || x === null ? '' : x;
   return {
     fn: 'ring', id: r.id,
-    ring: [r.id, r.kp, r.algus, RADA, o.n, o.s, o.d, o.draiv, o.shank, pr(o.J[0] + o.J[1], o.n), pr(o.scr, o.scrK), pr(o.bue, o.n), pr(o.grh, o.n), o.ocp, o.icpS, o.icpK, o.ibp, o.pen, pr(o.plaan, o.hinnatud), 'Äpp'],
+    ring: [r.id, r.kp, r.algus, r.rada, o.n, o.s, o.d, o.draiv, o.shank, pr(o.J[0] + o.J[1], o.n), pr(o.scr, o.scrK), pr(o.bue, o.n), pr(o.grh, o.n), o.ocp, o.icpS, o.icpK, o.ibp, o.pen, pr(o.plaan, o.hinnatud), 'Äpp'],
     korvid: jrk.map((n, i) => {
-      const h = r.h[n], K = KORVID[n - 1], x = arvuta(h, K.par), k = ketas(h.k) || { m: '', p: '', v: '' }, [kasi, kuju] = h.t ? h.t.split(' ') : ['', ''], v = h.q[0];
-      return [r.id, r.kp, RADA, i + 1, n, K.par, K.m, kasi, kuju, h.k || '', k.m, k.p, k.v, h.r, x.a, x.c, x.b, x.pen, x.s, x.d, x.nimi,
-        +x.bue, +x.grh, +x.ocp, x.icpS, x.icpK, +x.ibp, x.scr === null ? null : +x.scr, h.n, h.vead ? (h.vead.length ? h.vead.join(', ') : PLAAN) : '', v.puu ? 'Jah' : '', TSOON[v.z], tyh(v.m), kylg(v), tuuleT(h.w), h.p, 'Äpp', ...VEAD.map(([t]) => h.vead ? +h.vead.includes(t) : '')];
+      const h = r.h[n], K = KK[n - 1], x = arvuta(h, K.par), k = ketas(h.k) || { m: '', p: '', v: '' }, [kasi, kuju] = h.t ? h.t.split(' ') : ['', ''], v = h.q[0];
+      return [r.id, r.kp, r.rada, i + 1, n, K.par, K.m, kasi, kuju, h.k || '', k.m, k.p, k.v, h.r, x.a, x.c, x.b, x.pen, x.s, x.d, x.nimi,
+        +x.bue, +x.grh, +x.ocp, x.icpS, x.icpK, +x.ibp, x.scr === null ? null : +x.scr, h.n, h.vead ? (h.vead.length ? h.vead.join(', ') : PLAAN) : '', v.puu ? 'Jah' : '', TSOON[v.z], tyh(v.m), kylg(v), tuuleT(h.w), h.p, 'Äpp', ...VEAD.map(([t]) => h.vead ? +h.vead.includes(t) : ''), tyh(v.d)];
     }),
     visked: jrk.flatMap(n => { const q = r.h[n].q; return q.map((v, i) => {
       const l = viskeLiik(q, i);
-      return [r.id, r.kp, RADA, n, i + 1, l === 'D' ? 'Draiv' : l === 'L' ? 'Lähenemine' : 'Putt', i ? TSOON[q[i - 1].z] : 'Tii', TSOON[v.z], tyh(v.m), kylg(v), tyh(v.y), tyh(v.x), v.puu ? 'Jah' : '', v.kar ? 1 : 0, v.k || '', 'Äpp'];
+      return [r.id, r.kp, r.rada, n, i + 1, l === 'D' ? 'Draiv' : l === 'L' ? 'Lähenemine' : 'Putt', i ? TSOON[q[i - 1].z] : 'Tii', TSOON[v.z], tyh(v.m), kylg(v), tyh(v.y), tyh(v.x), v.puu ? 'Jah' : '', v.kar ? 1 : 0, v.k || '', 'Äpp', JUHTUM[v.o] || '', tyh(v.d), ...[v.c, v.puu, v.l].flatMap(p => Array.isArray(p) ? p : ['', ''])];
     }); })
   };
 }
@@ -750,13 +959,15 @@ async function saada() {
 function taasta(k, vis) { // uus telefon: ajalugu tabelist tagasi
   const m = new Map(), arv = x => x === '' || x === undefined || x === null ? null : +x, Q = {}, tagurpidi = t => Object.keys(TSOON).find(z => TSOON[z] === t) || '?';
   (vis || []).forEach(c => {
-    const v = { z: tagurpidi(c[7]) }; if (arv(c[8]) !== null) Object.assign(v, { m: +c[8], y: +c[10], x: +c[11] });
+    const v = { z: tagurpidi(c[7]) }; if (arv(c[8]) !== null) { v.m = +c[8]; if (arv(c[10]) !== null) { v.y = +c[10]; v.x = +c[11]; } }
     if (c[12]) v.puu = 1; if (+c[13]) v.kar = 1; if (c[14]) v.k = c[14];
+    const punkt = i => arv(c[i]) === null ? null : [+c[i], +c[i + 1]], o = Object.keys(JUHTUM).find(x => JUHTUM[x] === c[16]);
+    if (o) v.o = o; if (arv(c[17]) !== null) v.d = +c[17]; if (punkt(18)) v.c = punkt(18); if (punkt(20)) v.puu = punkt(20); if (punkt(22)) v.l = punkt(22);
     ((Q[c[0] + '#' + c[3]] = Q[c[0] + '#' + c[3]] || [])[+c[4] - 1] = v);
   });
   k.forEach(c => {
-    const n = +c[4]; if (!c[0] || !KORVID[n - 1] || c[2] !== RADA) return;
-    if (!m.has(c[0])) m.set(c[0], { id: c[0], kp: c[1], algus: '', h: {}, jrk: [] });
+    const n = +c[4]; if (!c[0] || !RAJAD[c[2]] || !RAJAD[c[2]][n - 1]) return;
+    if (!m.has(c[0])) m.set(c[0], { id: c[0], rada: c[2], kp: c[1], algus: '', h: {}, jrk: [] });
     const r = m.get(c[0]), q = Q[c[0] + '#' + n], w = String(c[34] || ''), s = TUULED.indexOf(w.split(', ')[1]); r.jrk.push(n);
     const h = { t: c[7] ? c[7] + ' ' + c[8] : null, n: arv(c[28]), k: c[9] || null, vead: veadTekstist(c[29]), r: arv(c[13]), a: +c[14], c: +c[15], b: +c[16], p: q ? +c[35] : +c[17],
       w: !w ? null : w === 'vaikne' ? { s: 0, v: 0 } : { s, v: w[0] === 'n' ? 1 : 2 } };

@@ -20,9 +20,11 @@ const PAIS = {
     'Kalle', 'Viske hinnang', 'Tabas puud', 'Draiv maandus', 'Draiv korvist m', 'Draiv suund', 'Tuul', 'Lisakaristus', 'Allikas',
     // Vead: 1 = juhtus, 0 = ei juhtunud, tühi = vise on hindamata
     'Liiga lahja', 'Liiga kange', 'Liiga hyzer', 'Liiga anny', 'Liiga lühike', 'Liiga pikk', 'Liiga madal', 'Nose up',
-    'No commitment', 'Shank', 'Liiga vasakule', 'Liiga paremale'],
+    'No commitment', 'Shank', 'Liiga vasakule', 'Liiga paremale', 'Draiv pikkus m'],
   Visked: ['Ringi ID', 'Kuupäev', 'Rada', 'Korv', 'Vise', 'Liik', 'Kust', 'Kuhu', 'Korvist m', 'Suund', 'Pikalt m', 'Paremale m',
-    'Tabas puud', 'Karistus', 'Korvi punkt', 'Allikas']
+    'Tabas puud', 'Karistus', 'Korvi punkt', 'Allikas',
+    // Ainult rajakaardiga radadel. Koordinaadid on meetrites korvist: x paremale, y tiist korvi poole
+    'Juhtum', 'Viske pikkus m', 'Maandus x', 'Maandus y', 'Puu x', 'Puu y', 'Jätkab x', 'Jätkab y']
 };
 // Äpi esimeses versioonis oli veerge vähem. Selliseid ridu võtame ka vastu.
 const VANA_LAIUS = { Ringid: 18, Korvid: 28, Visked: 16 };
@@ -62,12 +64,12 @@ function vanadVeerud_(leht, nimi) {
 
 /** Versioonis 2 oli viske hinnang ainult tekstina. Täidab selle järgi vigade veerud. */
 function taidaVead_(leht) {
-  const read = leht.getLastRow() - 1, P = PAIS.Korvid, h = P.indexOf('Viske hinnang'), v = P.indexOf('Liiga lahja'), n = P.length - v;
+  const read = leht.getLastRow() - 1, P = PAIS.Korvid, h = P.indexOf('Viske hinnang'), v = P.indexOf('Liiga lahja'), n = 12;
   if (read < 1) return;
   const hinnang = leht.getRange(2, h + 1, read, 1).getValues(), ala = leht.getRange(2, v + 1, read, n), a = ala.getValues();
   ala.setValues(a.map((r, i) => {
     const t = String(hinnang[i][0]);
-    return !t || r.some(x => x !== '') ? r : P.slice(v).map(x => t.split(', ').indexOf(x) < 0 ? 0 : 1);
+    return !t || r.some(x => x !== '') ? r : P.slice(v, v + n).map(x => t.split(', ').indexOf(x) < 0 ? 0 : 1);
   }));
 }
 

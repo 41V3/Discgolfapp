@@ -4,9 +4,15 @@ A phone app for tracking disc golf practice rounds, throw by throw. It is built 
 
 **Live app:** https://41v3.github.io/Discgolfapp/
 
-The interface is in Estonian. The app currently covers one course: Viimsi disc golf park in Estonia (18 holes, par 58, 1698 m).
+The interface is in Estonian. The app currently covers these layouts in Estonia:
 
-![Tee, throw rating, landing and putt screens](screenshots.png)
+| Course | Holes | Par | Length | Landing |
+|---|---|---|---|---|
+| Viimsi | 18 | 58 | 1698 m | distance from the basket, four buttons |
+| Järve AM | 18 | 62 | 1820 m | marked on a map |
+| Järve PRO | 18 | 62 | 2211 m | marked on a map |
+
+![Home screen, drive on the map, approach and putt screens](screenshots.png)
 
 ## How a hole works
 
@@ -14,7 +20,7 @@ Each screen asks one question, and most answers take a single tap.
 
 1. **Tee:** repeat the last throw on this hole, or pick a throw type and disc on two wheels. Hyzer and anhyzer throws can also have an angle. Wind is optional.
 2. **Throw rating:** "as planned", or tick everything that went wrong: disc too understable or overstable, too much hyzer or anhyzer, too short or long, too low, nose up, no commitment, shank, too far left or right.
-3. **Landing:** choose how far from the basket the disc landed. This repeats for every approach until the disc is within 10 m.
+3. **Landing:** tap where the disc landed on the hole map, or choose the distance from the basket on courses without maps. A tree hit can be marked too. This repeats for every approach until the disc is within 10 m.
 4. **Putt:** tap one of nine points in the chains for a make, or a point around the basket for a miss. A separate mode records spit-outs and where in the chains they hit.
 5. **Score:** calculated from the recorded throws, with an option to correct mistakes.
 
@@ -25,7 +31,9 @@ A typical par 3 takes about six taps.
 - Works offline once it has been opened with a connection
 - Saves after every tap, so an interrupted round can be resumed
 - "In the bag today" list, sorted by speed and stability, so the disc wheel shows only the discs you are carrying
-- Hole-specific penalty buttons for the island hole, out of bounds and the mandatory
+- Hole maps in metres with a 10 m grid, and a 5 m grid around the basket
+- Estimated flight line based on the throw type, angle, distance and the turn and fade of the disc
+- Out of bounds, hazards, islands and the mandatory are detected or marked per hole, with the penalty and next lie worked out automatically
 - Statistics based on Disc Golf Metrix definitions: BUE, GRH, OCP, ICP, IBP, penalties and scramble
 - Light and dark themes
 
@@ -49,9 +57,11 @@ Rounds are written to three sheets:
 |---|---|---|
 | `Ringid` | round | score and round statistics |
 | `Korvid` | hole | throw, disc, rating, wind, score, Metrix statistics and one 1/0 column per error type |
-| `Visked` | throw | type, start and landing zone, tree hit, penalty, putt point |
+| `Visked` | throw | type, start and landing zone, tree hit, penalty, putt point, and on mapped courses the throw length and the landing, tree and next lie positions |
 
 Rounds finished without coverage wait on the phone and are sent when a connection is available. Sending a round again replaces its rows instead of adding duplicates.
+
+Positions are in metres from the basket: `x` is to the right and `y` is along the line from tee to basket, so a negative `y` is short of the basket.
 
 ## Files
 
