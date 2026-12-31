@@ -17,7 +17,10 @@ const PAIS = {
   Korvid: ['Ringi ID', 'Kuupäev', 'Rada', 'Jrk', 'Korv', 'Par', 'Meetrid', 'Käsi', 'Viske kuju', 'Ketta ID', 'Ketas', 'Plastik', 'Värv',
     'Draivi %', 'Lähenemised', 'Putid 3-10 m', 'Putid alla 3 m', 'Karistus', 'Skoor', 'Pari suhtes', 'Tulemus',
     'BUE', 'GRH', 'OCP', 'ICP sees', 'ICP kokku', 'IBP', 'Scramble',
-    'Kalle', 'Viske hinnang', 'Tabas puud', 'Draiv maandus', 'Draiv korvist m', 'Draiv suund', 'Tuul', 'Lisakaristus', 'Allikas'],
+    'Kalle', 'Viske hinnang', 'Tabas puud', 'Draiv maandus', 'Draiv korvist m', 'Draiv suund', 'Tuul', 'Lisakaristus', 'Allikas',
+    // Vead: 1 = juhtus, 0 = ei juhtunud, tühi = vise on hindamata
+    'Liiga lahja', 'Liiga kange', 'Liiga hyzer', 'Liiga anny', 'Liiga lühike', 'Liiga pikk', 'Liiga madal', 'Nose up',
+    'No commitment', 'Shank', 'Liiga vasakule', 'Liiga paremale'],
   Visked: ['Ringi ID', 'Kuupäev', 'Rada', 'Korv', 'Vise', 'Liik', 'Kust', 'Kuhu', 'Korvist m', 'Suund', 'Pikalt m', 'Paremale m',
     'Tabas puud', 'Karistus', 'Korvi punkt', 'Allikas']
 };
@@ -38,21 +41,34 @@ function seadista() {
     // Varem salvestatud ringid tulid kõik äpist
     const read = leht.getLastRow() - 1;
     if (read > 0) {
-      const v = leht.getRange(2, n, read, 1), a = v.getValues();
+      const v = leht.getRange(2, PAIS[nimi].indexOf('Allikas') + 1, read, 1), a = v.getValues();
       if (a.some(r => r[0] === '')) v.setValues(a.map(r => [r[0] === '' ? 'Äpp' : r[0]]));
     }
   });
+  taidaVead_(leht_('Korvid'));
   const k = loeKettad_();
   Logger.log('Valmis. Kettaid leitud: ' + k.length);
 }
 
-/** Kui lehel on vahepealse versiooni lisaveerud, tühjendab need, et väärtused ei jääks vale pealkirja alla. */
+/** Kui mõnes lisaveerus on teise pealkirjaga andmed, tühjendab selle veeru, et väärtused ei jääks vale pealkirja alla. */
 function vanadVeerud_(leht, nimi) {
-  const algus = VANA_LAIUS[nimi] + 1, n = PAIS[nimi].length - VANA_LAIUS[nimi], read = leht.getLastRow();
-  if (n < 1 || read < 1) return;
-  const p = leht.getRange(1, algus, 1, n).getValues()[0], uued = PAIS[nimi].slice(algus - 1);
-  if (p.every(x => x === '') || p.every((x, i) => x === uued[i])) return;
-  leht.getRange(1, algus, read, n).setValues(Array.from({ length: read }, () => Array(n).fill('')));
+  const read = leht.getLastRow(), uued = PAIS[nimi];
+  if (read < 1) return;
+  leht.getRange(1, 1, 1, uued.length).getValues()[0].forEach((p, i) => {
+    if (i < VANA_LAIUS[nimi] || p === '' || p === uued[i]) return;
+    leht.getRange(1, i + 1, read, 1).setValues(Array.from({ length: read }, () => ['']));
+  });
+}
+
+/** Versioonis 2 oli viske hinnang ainult tekstina. Täidab selle järgi vigade veerud. */
+function taidaVead_(leht) {
+  const read = leht.getLastRow() - 1, P = PAIS.Korvid, h = P.indexOf('Viske hinnang'), v = P.indexOf('Liiga lahja'), n = P.length - v;
+  if (read < 1) return;
+  const hinnang = leht.getRange(2, h + 1, read, 1).getValues(), ala = leht.getRange(2, v + 1, read, n), a = ala.getValues();
+  ala.setValues(a.map((r, i) => {
+    const t = String(hinnang[i][0]);
+    return !t || r.some(x => x !== '') ? r : P.slice(v).map(x => t.split(', ').indexOf(x) < 0 ? 0 : 1);
+  }));
 }
 
 /** Ainult kontrolliks: kui avad aadressi brauseris, näed, et see töötab. */

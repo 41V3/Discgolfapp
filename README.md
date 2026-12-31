@@ -13,9 +13,9 @@ The interface is in Estonian. The app currently covers one course: Viimsi disc g
 Each screen asks one question, and most answers take a single tap.
 
 1. **Tee:** repeat the last throw on this hole, or pick a throw type and disc on two wheels. Hyzer and anhyzer throws can also have an angle. Wind is optional.
-2. **Throw rating:** "as planned", or what went wrong: disc too understable or too overstable, too much hyzer or anhyzer, no commitment, nose up, too low, shank, too far left or too far right.
-3. **Landing:** tap where the disc landed relative to the basket. This repeats until the disc is within 10 m.
-4. **Putt:** tap one of nine points in the chains for a make, or a point around the basket for a miss.
+2. **Throw rating:** "as planned", or tick everything that went wrong: disc too understable or overstable, too much hyzer or anhyzer, too short or long, too low, nose up, no commitment, shank, too far left or right.
+3. **Landing:** choose how far from the basket the disc landed. This repeats for every approach until the disc is within 10 m.
+4. **Putt:** tap one of nine points in the chains for a make, or a point around the basket for a miss. A separate mode records spit-outs and where in the chains they hit.
 5. **Score:** calculated from the recorded throws, with an option to correct mistakes.
 
 A typical par 3 takes about six taps.
@@ -24,7 +24,7 @@ A typical par 3 takes about six taps.
 
 - Works offline once it has been opened with a connection
 - Saves after every tap, so an interrupted round can be resumed
-- "In the bag today" list, so the disc wheel shows only the discs you are carrying
+- "In the bag today" list, sorted by speed and stability, so the disc wheel shows only the discs you are carrying
 - Hole-specific penalty buttons for the island hole, out of bounds and the mandatory
 - Statistics based on Disc Golf Metrix definitions: BUE, GRH, OCP, ICP, IBP, penalties and scramble
 - Light and dark themes
@@ -48,8 +48,8 @@ Rounds are written to three sheets:
 | Sheet | One row per | Contents |
 |---|---|---|
 | `Ringid` | round | score and round statistics |
-| `Korvid` | hole | throw, disc, rating, wind, score and Metrix statistics |
-| `Visked` | throw | type, start and landing zone, distance and direction from the basket, penalty, putt point |
+| `Korvid` | hole | throw, disc, rating, wind, score, Metrix statistics and one 1/0 column per error type |
+| `Visked` | throw | type, start and landing zone, tree hit, penalty, putt point |
 
 Rounds finished without coverage wait on the phone and are sent when a connection is available. Sending a round again replaces its rows instead of adding duplicates.
 
@@ -70,8 +70,8 @@ Upload the changed file to this repository and GitHub Pages publishes it. An ins
 
 ## Known limitations
 
-- The landing screen shows distance rings around the basket, not a map of the hole. The rings are not to scale.
-- Distances come from taps, so they are estimates.
+- Landings are recorded as distance zones (0–3 m, 3–10 m, over 10 m), without direction. Hole maps will replace this.
+- The layout is designed for a Pixel 10a. Smaller phones may need to scroll on some screens.
 - Tree hits and penalties are recorded without a position.
 
 ## Planned
