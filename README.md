@@ -8,19 +8,21 @@ The interface is in Estonian. The app currently covers these layouts in Estonia:
 
 | Course | Holes | Par | Length | Landing |
 |---|---|---|---|---|
-| Viimsi | 18 | 58 | 1698 m | distance from the basket, four buttons |
+| Viimsi | 18 | 58 | 1698 m | marked on a map (approximate shapes) |
 | Järve AM | 18 | 62 | 1820 m | marked on a map |
 | Järve PRO | 18 | 62 | 2211 m | marked on a map |
 
-![Home screen, drive on the map, approach and putt screens](screenshots.png)
+![Home screen, drive on the map, throw rating and basket screens](screenshots.png)
 
 ## How a hole works
 
 Each screen asks one question, and most answers take a single tap.
 
 1. **Tee:** repeat the last throw on this hole, or pick a throw type and disc on two wheels. Hyzer and anhyzer throws can also have an angle. Wind is optional.
-2. **Throw rating:** "as planned", or tick everything that went wrong: disc too understable or overstable, too much hyzer or anhyzer, too short or long, too low, nose up, no commitment, shank, too far left or right.
-3. **Landing:** tap where the disc landed on the hole map, or choose the distance from the basket on courses without maps. A tree hit can be marked too. This repeats for every approach until the disc is within 10 m.
+2. **Landing:** tap where the disc landed on the hole map. A tree hit can be marked too. If the throw ended at the basket, tap the green basket and choose whether it went in.
+3. **Throw rating:** after the drive, choose "as planned" or tick everything that went wrong: disc too understable or overstable, too much hyzer or anhyzer, too short or long, too low, nose up, no commitment, shank, too far left or right.
+
+   Landing repeats for every approach until the disc is within 10 m.
 4. **Putt:** tap one of nine points in the chains for a make, or a point around the basket for a miss. A separate mode records spit-outs and where in the chains they hit.
 5. **Score:** calculated from the recorded throws, with an option to correct mistakes.
 
@@ -36,6 +38,7 @@ A typical par 3 takes about six taps.
 - Out of bounds, hazards, islands and the mandatory are detected or marked per hole, with the penalty and next lie worked out automatically
 - Statistics based on Disc Golf Metrix definitions: BUE, GRH, OCP, ICP, IBP, penalties and scramble
 - Light and dark themes
+- Optional settings: show the running round score, and keep the screen on during a round
 
 ## Installing on Android
 
@@ -47,7 +50,7 @@ A typical par 3 takes about six taps.
 
 The app can be used without a spreadsheet, in which case rounds stay on the phone. To save them to Google Sheets, the app needs a Google Apps Script web app attached to your spreadsheet. That script is not part of this repository.
 
-In the app, tap the status line at the bottom of the home screen and paste the web app address, which ends in `/exec`.
+In the app, open the settings with the gear icon on the home screen and paste the web app address, which ends in `/exec`.
 
 > Keep this address private. Anyone who has it can read and write the data through the script. It is stored only on your phone and must not be committed to this repository.
 
